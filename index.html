@@ -942,11 +942,11 @@ function deadlineTimeline(){
 }
 
 // ── Backup / restore of on-device state (milestones, annual spend, valuations, card mapping, loyalty notes) ──
-// Loyalty PINs are deliberately left out of the export. Gmail token never exists on disk.
+// PINs are no longer stored anywhere. Gmail token never exists on disk.
 const BK_KEYS=['ciq_ms','ciq_ann','ciq_vals','ciq_gmail_cards','ciq_google_client_id'];
 function backupCard(){
   return `<div class="stitle" style="margin-top:26px">Backup</div>
-  <div class="ms-card"><div class="ann-note" style="margin-bottom:10px">Everything lives on this device only. Export a JSON copy to move to another phone or keep as a safety net. Loyalty PINs are not included.</div>
+  <div class="ms-card"><div class="ann-note" style="margin-bottom:10px">Everything lives on this device only. Export a JSON copy to move to another phone or keep as a safety net. </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="ann-reset" onclick="exportState()">Export backup</button>
       <label class="ann-reset" style="cursor:pointer">Import backup<input type="file" accept="application/json" style="display:none" onchange="importState(this)"></label>
@@ -956,7 +956,7 @@ function _bkKeys(){ return BK_KEYS.concat(Object.keys(localStorage).filter(k=>k.
 function exportState(){
   const o={app:'CardIQ',v:1,at:new Date().toISOString(),data:{}};
   _bkKeys().forEach(k=>{ const v=localStorage.getItem(k); if(v==null) return;
-    if(k.startsWith('loy_')){ try{ const j=JSON.parse(v); delete j.pin; o.data[k]=JSON.stringify(j); }catch(e){} } else o.data[k]=v; });
+    o.data[k]=v; });
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
   a.download='cardiq-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -972,7 +972,7 @@ function importState(inp){
     Object.entries(o.data).forEach(([k,v])=>{
       if(!(BK_KEYS.includes(k)||/^loy_[a-z0-9_]+$/.test(k))||typeof v!=='string') return;
       if(k!=='ciq_google_client_id') JSON.parse(v);   // structured keys must be valid JSON; throws otherwise
-      if(k.startsWith('loy_')){ let cur={}; try{cur=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){} v=JSON.stringify({...JSON.parse(v),pin:cur.pin||''}); }  // keep local PIN
+      if(k.startsWith('loy_')){ const j=JSON.parse(v); delete j.pin; v=JSON.stringify(j); }   // never import a PIN
       localStorage.setItem(k,v); n++;
     });
     if(m) m.textContent=`Restored ${n} items. Reloading…`;
@@ -1390,6 +1390,8 @@ function openNews(url){
 // Load saved data from localStorage
 function lsGet(key,def){ try{const v=localStorage.getItem(key);return v?JSON.parse(v):def}catch(e){return def} }
 function lsSet(key,val){ try{localStorage.setItem(key,JSON.stringify(val))}catch(e){} }
+// PINs/passwords are no longer stored: wipe any saved by earlier versions
+(function(){ try{ Object.keys(localStorage).filter(k=>k.startsWith('loy_')).forEach(k=>{ const j=JSON.parse(localStorage.getItem(k)||'null'); if(j&&typeof j==='object'&&'pin' in j){ delete j.pin; localStorage.setItem(k,JSON.stringify(j)); } }); }catch(e){} })();
 
 function buildLoyalty(){
   const el=document.getElementById('screen-loyalty');
@@ -1400,9 +1402,8 @@ function buildLoyalty(){
 }
 
 function renderLoyCard(p){
-  const saved=lsGet(p.lsKey,{num:'',pin:'',notes:'',progOverrides:{}});
+  const saved=lsGet(p.lsKey,{num:'',notes:'',progOverrides:{}});
   const masked=saved.num ? '••••••••' : '— add number';
-  const pinMasked=saved.pin ? '••••••••' : '';
 
   const progHtml=p.prog.map((pr,i)=>{
     const curVal=saved.progOverrides&&saved.progOverrides[i]!=null?saved.progOverrides[i]:pr.cur;
@@ -1439,12 +1440,10 @@ function renderLoyCard(p){
           <div class="acct-lbl">Account Number</div>
           <div class="acct-num" id="an-${p.id}">${masked}</div>
         </div>
-        ${saved.pin?`<div style="flex:1;min-width:0"><div class="acct-lbl">PIN / Password</div><div class="acct-num" id="ap-${p.id}">${pinMasked}</div></div>`:''}
         <button class="acct-edit" onclick="event.stopPropagation();editLoy('${p.id}')">Edit</button>
       </div>
       <div class="acct-input-wrap" id="ai-${p.id}">
         <input class="acct-field" id="af-num-${p.id}" type="text" placeholder="Account / Member number" value="${saved.num||''}">
-        <input class="acct-field" id="af-pin-${p.id}" type="text" placeholder="PIN / Password (optional)">
         <button class="acct-save" onclick="saveLoy('${p.id}')">Save</button>
       </div>
       ${progHtml?`<div>${progHtml}</div>`:''}
@@ -1472,8 +1471,6 @@ function toggleNum(id){
   const showing=el.dataset.showing==='1';
   el.textContent=showing?'••••••••':saved.num;
   el.dataset.showing=showing?'':'1';
-  const apEl=document.getElementById('ap-'+id);
-  if(apEl&&saved.pin){ apEl.textContent=showing?'••••••••':saved.pin; apEl.dataset.showing=showing?'':'1'; }
 }
 
 function editLoy(id){
@@ -1486,14 +1483,11 @@ function editLoy(id){
 function saveLoy(id){
   const p=PROGRAMS.find(x=>x.id===id);
   const num=document.getElementById('af-num-'+id).value.trim();
-  const pin=document.getElementById('af-pin-'+id).value.trim();
   const existing=lsGet(p.lsKey,{});
-  lsSet(p.lsKey,{...existing,num,pin});
+  lsSet(p.lsKey,{...existing,num});
   // update display
   const el=document.getElementById('an-'+id);
   if(el){ el.textContent=num?'••••••••':'— add number'; el.dataset.showing=''; }
-  const apEl=document.getElementById('ap-'+id);
-  if(apEl&&pin){ apEl.textContent='••••••••'; apEl.dataset.showing=''; }
   document.getElementById('ai-'+id).classList.remove('open');
 }
 
