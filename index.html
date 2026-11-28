@@ -895,18 +895,90 @@ function buildMiles(){
     <span class="gmail-scan-icon">📧</span>
     <div class="gmail-scan-text">
       <div class="gmail-scan-title">Scan Gmail for Transactions</div>
-      <div class="gmail-scan-sub" id="gmail-scan-sub">Last 90 days · Auto-categorise spend</div>
+      <div class="gmail-scan-sub" id="gmail-scan-sub">First scan reads the last year · then only new emails</div>
     </div>
     <span style="color:var(--muted);font-size:18px">›</span>
   </button>`;
 
+  h+=deadlineTimeline();
   MS_DEFS.forEach(def => {
     h += renderMsCard(def);
   });
   h += `<div class="stitle" style="margin-top:26px">Annual spend &amp; fee waiver</div>
   <div class="notice">Every card, with or without milestones. One annual spend figure per card also drives that card's milestones above. Fees and waiver terms marked <b>unverified</b> come from third-party summaries: check them with the bank.</div>`;
   ANN_DEFS.forEach(a => { h += renderAnnCard(a); });
+  h+=backupCard();
   el.innerHTML = h;
+}
+
+// ── Deadline timeline: every open milestone / fee waiver, soonest first, with the daily spend needed ──
+function deadlineItems(){
+  const out=[];
+  MS_DEFS.forEach(d=>{
+    const e=msEffRate(d); if(e.done) return;
+    const prev=d.prevId&&MS_DEFS.find(x=>x.id===d.prevId); if(prev&&!msEffRate(prev).done) return;   // show only the next tier in a ladder
+    const dl=msDeadline(d), days=daysLeft(dl); if(!(days>=0)) return;
+    const rem=d.type==='transaction'?(4-MS[d.id]):msRemaining(d);
+    out.push({days,dl,label:`${d.card} · ${d.name}`,reward:d.rewardLabel,
+      need:d.type==='transaction'?`${rem} more txn${rem>1?'s':''} ≥ ₹${d.txnMin.toLocaleString('en-IN')}`:`${lakhs(rem)} to go`+(days>0?` · ~${inr(rem/days)}/day`:'')});
+  });
+  ANN_DEFS.forEach(a=>{
+    const i=annInfo(a); if(!i.hasW||i.done||!i.A.end) return;
+    if(MS_DEFS.some(d=>d.annualOf===a.id&&/fee waiver/i.test(d.name))) return;   // already listed as a milestone
+    const days=daysLeft(i.A.end); if(!(days>=0)) return;
+    out.push({days,dl:i.A.end,label:`${a.card} · fee waiver`,reward:`saves ${inr(i.saves)}`,
+      need:`${lakhs(i.rem)} to go`+(days>0?` · ~${inr(i.rem/days)}/day`:'')});
+  });
+  return out.sort((x,y)=>x.days-y.days);
+}
+function deadlineTimeline(){
+  const it=deadlineItems();
+  if(!it.length) return '';
+  return `<div class="stitle" style="margin-top:6px">Coming up</div><div class="ms-card" style="padding:6px 14px">`+
+    it.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,rgba(128,128,128,.18))">
+      <div style="min-width:0"><div style="font-weight:600">${esc(x.label)}</div><div style="color:var(--muted);font-size:12px">${esc(x.need)} · ${esc(x.reward)}</div></div>
+      <div style="text-align:right;flex-shrink:0"><div style="font-weight:700;color:${x.days<=14?'var(--accent)':'inherit'}">${x.days}d</div><div style="color:var(--muted);font-size:11px">${esc(x.dl)}</div></div>
+    </div>`).join('')+`</div>`;
+}
+
+// ── Backup / restore of on-device state (milestones, annual spend, valuations, card mapping, loyalty notes) ──
+// Loyalty PINs are deliberately left out of the export. Gmail token never exists on disk.
+const BK_KEYS=['ciq_ms','ciq_ann','ciq_vals','ciq_gmail_cards','ciq_google_client_id'];
+function backupCard(){
+  return `<div class="stitle" style="margin-top:26px">Backup</div>
+  <div class="ms-card"><div class="ann-note" style="margin-bottom:10px">Everything lives on this device only. Export a JSON copy to move to another phone or keep as a safety net. Loyalty PINs are not included.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ann-reset" onclick="exportState()">Export backup</button>
+      <label class="ann-reset" style="cursor:pointer">Import backup<input type="file" accept="application/json" style="display:none" onchange="importState(this)"></label>
+    </div><div class="ann-note" id="bk-msg" style="margin-top:8px"></div></div>`;
+}
+function _bkKeys(){ return BK_KEYS.concat(Object.keys(localStorage).filter(k=>k.startsWith('loy_'))); }
+function exportState(){
+  const o={app:'CardIQ',v:1,at:new Date().toISOString(),data:{}};
+  _bkKeys().forEach(k=>{ const v=localStorage.getItem(k); if(v==null) return;
+    if(k.startsWith('loy_')){ try{ const j=JSON.parse(v); delete j.pin; o.data[k]=JSON.stringify(j); }catch(e){} } else o.data[k]=v; });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+  a.download='cardiq-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  const m=document.getElementById('bk-msg'); if(m) m.textContent=`Exported ${Object.keys(o.data).length} items.`;
+}
+function importState(inp){
+  const f=inp.files&&inp.files[0], m=document.getElementById('bk-msg'); if(!f) return;
+  f.text().then(t=>{
+    const o=JSON.parse(t);
+    if(o.app!=='CardIQ'||!o.data||typeof o.data!=='object') throw new Error('not a CardIQ backup');
+    let n=0;
+    Object.entries(o.data).forEach(([k,v])=>{
+      if(!(BK_KEYS.includes(k)||/^loy_[a-z0-9_]+$/.test(k))||typeof v!=='string') return;
+      if(k!=='ciq_google_client_id') JSON.parse(v);   // structured keys must be valid JSON; throws otherwise
+      if(k.startsWith('loy_')){ let cur={}; try{cur=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){} v=JSON.stringify({...JSON.parse(v),pin:cur.pin||''}); }  // keep local PIN
+      localStorage.setItem(k,v); n++;
+    });
+    if(m) m.textContent=`Restored ${n} items. Reloading…`;
+    setTimeout(()=>location.reload(),700);
+  }).catch(e=>{ if(m) m.textContent='Import failed: '+e.message; });
+  inp.value='';
 }
 
 function renderMsCard(def){
@@ -1519,25 +1591,41 @@ async function _handleGToken(resp){
 // Incremental: only unseen message IDs are fetched. Parsed txns are stored locally
 // with their message IDs, so re-scans never double count. Milestones are RECOMPUTED
 // from stored txns on apply (not added to), so applying twice is safe.
-const GM_Q='from:(axis.bank.in OR hsbc.bank.in OR hdfcbank.bank.in OR americanexpress.com) (subject:"spent on credit card" OR subject:"Transaction alert on Axis Bank Credit Card" OR subject:"Credit Card Transaction Alert" OR subject:"A payment was made using your Credit Card" OR subject:charged OR subject:"card transaction") newer_than:120d';
-const GM_SEEN_KEY='ciq_gmail_seen', GM_TXN_KEY='ciq_gmail_txns';
+const GM_Q_BASE='from:(axis.bank.in OR hsbc.bank.in OR hdfcbank.bank.in OR americanexpress.com) (subject:"spent on credit card" OR subject:"Transaction alert on Axis Bank Credit Card" OR subject:"Credit Card Transaction Alert" OR subject:"A payment was made using your Credit Card" OR subject:charged OR subject:"card transaction")';
+// First scan reaches back a full card year so annual milestones/waivers are complete; later scans are incremental (seen-set dedupes), so a short window is enough
+const GM_FIRST_DAYS=400, GM_INCR_DAYS=120, GM_BF_KEY='ciq_gmail_backfill_v1', GM_LAST_KEY='ciq_gmail_last';
+// Window: one-time wide backfill (flag set only after a scan completes), then "since last scan minus 7 days" (falls back to 120d)
+function _gmWindow(){
+  if(!localStorage.getItem(GM_BF_KEY)) return `newer_than:${GM_FIRST_DAYS}d`;
+  const last=+localStorage.getItem(GM_LAST_KEY)||0;
+  return last?`after:${Math.floor(last/1000)-7*86400}`:`newer_than:${GM_INCR_DAYS}d`;
+}
+function _gmScanDone(){ try{ localStorage.setItem(GM_BF_KEY,'1'); localStorage.setItem(GM_LAST_KEY,String(Date.now())); }catch(e){} }
+const GM_SEEN_KEY='ciq_gmail_seen', GM_TXN_KEY='ciq_gmail_txns', GM_TXN_CAP=3000, GM_SEEN_CAP=8000;
 const GM_CARD={dcb:'DCB Metal',mrcc:'Amex MRCC',pt:'Amex Plat Travel',pc:'Amex Plat Charge',amex:'Amex',hsbc:'HSBC',axis:'Axis Atlas',hdfc:'HDFC (other)',other:'Card'};
 const GM_LAST4={'5631':'axis','9440':'hsbc','2523':'dcb'};
 function _gmCardMap(){ let u={}; try{u=JSON.parse(localStorage.getItem('ciq_gmail_cards')||'{}')}catch(e){} return Object.assign({},GM_LAST4,u); }
 function _gmLoad(){ try{ return JSON.parse(localStorage.getItem(GM_TXN_KEY)||'[]').map(t=>({...t,date:new Date(t.date)})); }catch(e){ return []; } }
-function _gmSave(list){ try{ localStorage.setItem(GM_TXN_KEY,JSON.stringify(list.slice(-800).map(t=>({...t,date:t.date.toISOString()})))); }catch(e){} }
+function _gmSave(list){ try{ localStorage.setItem(GM_TXN_KEY,JSON.stringify(list.slice(-GM_TXN_CAP).map(t=>({...t,date:t.date.toISOString()})))); }catch(e){} }
 function _gmSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(GM_SEEN_KEY)||'[]')); }catch(e){ return new Set(); } }
 function _gmInPeriod(def,d){
   if(def.periodKey===QTR.key) return _qInfo(d).key===QTR.key;
   if(def.periodKey===MON.key) return _mInfo(d).key===MON.key;
-  return true; // card-year milestones: no date window yet
+  // card-year milestones: window = the 12 months ending at the card-year end (editable on the Goals card), or def.since
+  const end=def.annualOf&&ANN[def.annualOf]&&ANN[def.annualOf].end||def.deadline;
+  if(!end) return true;
+  const e=new Date(end+'T23:59:59'), start=def.since?new Date(def.since):new Date(e.getFullYear()-1,e.getMonth(),e.getDate()+1);
+  return d>=start && d<=e;
 }
+const GM_ASSIGN=['dcb','axis','hsbc','mrcc','pt','pc'];
 function _gmTargets(t){
   if(t.cardKey==='dcb') return ['dcb_q','dcb_yr'];
   if(t.cardKey==='pt') return ['amex_pt2','amex_pt3'];
   if(t.cardKey==='mrcc') return ['mrcc_20k','mrcc_mo'];
+  if(t.cardKey==='axis') return ['aa_3l','aa_75l','aa_15l'];   // Atlas: all spend counted; bank exclusions (fuel, rent, wallets…) not modelled, so totals can run slightly high
   return [];
 }
+const GM_TRACKED=new Set(['dcb','pt','mrcc','axis'].flatMap(k=>_gmTargets({cardKey:k})));
 async function _gmApi(path,token){
   for(let a=0;a<4;a++){
     const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{headers:{Authorization:`Bearer ${token}`}});
@@ -1550,22 +1638,24 @@ async function _gmApi(path,token){
 async function _fetchGmail(token){
   const sub=document.getElementById('gmail-scan-sub'), say=t=>{ if(sub) sub.textContent=t; };
   const seen=_gmSeen(); const ids=[]; let page='', pages=0;
+  const GM_Q=GM_Q_BASE+' '+_gmWindow();
   do{
     const d=await _gmApi(`messages?q=${encodeURIComponent(GM_Q)}&maxResults=100${page?'&pageToken='+page:''}`,token);
     (d.messages||[]).forEach(m=>{ if(!seen.has(m.id)&&!ids.includes(m.id)) ids.push(m.id); });
     page=d.nextPageToken||''; pages++; say(`Listing… ${ids.length} new`);
-  }while(page && pages<10);
-  if(!ids.length){ say('Up to date · no new emails'); _gmShowPeriod(); return; }
+  }while(page && pages<30);
+  if(!ids.length){ _gmScanDone(); say('Up to date · no new emails'); _gmShowPeriod(); return; }
   const got=[]; let i=0;
   const worker=async()=>{ while(i<ids.length){ const id=ids[i++]; try{ got.push(await _gmApi(`messages/${id}?format=full`,token)); }catch(e){} say(`Reading ${got.length}/${ids.length}…`); } };
   await Promise.all(Array.from({length:6},worker));
   const fresh=_parseTxns(got);
   // mark every successfully fetched email as seen (including non-transactions)
   got.forEach(m=>seen.add(m.id));
-  try{ localStorage.setItem(GM_SEEN_KEY,JSON.stringify([...seen].slice(-4000))); }catch(e){}
+  try{ localStorage.setItem(GM_SEEN_KEY,JSON.stringify([...seen].slice(-GM_SEEN_CAP))); }catch(e){}
   const byId=new Map(_gmLoad().map(t=>[t.msgId,t]));
   fresh.forEach(t=>byId.set(t.msgId,t));
   _gmSave([...byId.values()]);
+  _gmScanDone();
   say(`Added ${fresh.length} new · ${got.length-fresh.length} non-transaction emails skipped`);
   _gmShowPeriod();
 }
@@ -1660,7 +1750,10 @@ function _showGmailSheet(txns){
   const list=document.getElementById('gmail-txn-list');
   if(!txns.length){ list.innerHTML='<div style="text-align:center;color:var(--muted);padding:24px 0">No card transactions this quarter yet.</div>'; document.getElementById('gmail-sheet-bg').classList.add('on'); return; }
   list.innerHTML=txns.map((t,i)=>{
-    const tgt=_gmTargets(t).length?'':`<span style="color:var(--muted)"> · not tracked</span>`;
+    const unmapped=!_gmTargets(t).length && ['other','hdfc','amex'].includes(t.cardKey);
+    const tgt=_gmTargets(t).length?'':unmapped
+      ?` · <select onclick="event.stopPropagation()" onchange="_assignTxn(${i},this.value)" aria-label="Assign card" style="font:inherit;font-size:11px;max-width:120px"><option value="">Assign card…</option>${GM_ASSIGN.map(k=>`<option value="${k}">${GM_CARD[k]}</option>`).join('')}</select>`
+      :`<span style="color:var(--muted)"> · not tracked</span>`;
     return `<div class="txn-item${t.sel!==false?' sel':''}" onclick="_toggleTxn(${i})">
       <div class="txn-info">
         <div class="txn-merchant">${esc(t.merchant)}</div>
@@ -1678,6 +1771,16 @@ function _toggleTxn(i){
   _gmSave(all);
   _showGmailSheet(_gmailTxns);
 }
+// Unmapped txn -> pick its card. Remembers the last-4 so future scans map it automatically, and re-keys stored txns with that last-4.
+function _assignTxn(i,key){
+  if(!key||!GM_CARD[key]) return;
+  const t0=_gmailTxns[i]; if(!t0) return;
+  const all=_gmLoad();
+  all.forEach(t=>{ if(t.msgId===t0.msgId||(t0.last4&&t.last4===t0.last4)){ t.cardKey=key; t.cardLabel=GM_CARD[key]; } });
+  _gmSave(all);
+  if(t0.last4){ let u={}; try{u=JSON.parse(localStorage.getItem('ciq_gmail_cards')||'{}')}catch(e){} u[t0.last4]=key; try{localStorage.setItem('ciq_gmail_cards',JSON.stringify(u))}catch(e){} }
+  _gmShowPeriod();
+}
 function closeGmailSheet(){ document.getElementById('gmail-sheet-bg').classList.remove('on'); }
 function applyGmailTransactions(){
   // recompute each tracked milestone from stored, selected txns in its period
@@ -1691,7 +1794,7 @@ function applyGmailTransactions(){
       if(def.type==='transaction'){ if(t.amount>=(def.txnMin||0)) total+=1; }
       else total+=t.amount;
     });
-    if(!_gmTargets({cardKey:'dcb'}).includes(def.id)&&!_gmTargets({cardKey:'pt'}).includes(def.id)&&!_gmTargets({cardKey:'mrcc'}).includes(def.id)) return;
+    if(!GM_TRACKED.has(def.id)) return;
     MS[def.id]=total; changed.push(def.id);
     const inp=document.getElementById('msi-'+def.id);
     if(inp){ inp.value=total; }

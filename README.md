@@ -18,3 +18,8 @@ Open the live link in Safari → Share → **Add to Home Screen**. Runs full-scr
 Card terms live in `data.js`: `MS_DEFS`, `ANN_DEFS` (annual fees and waivers), `CATS`, `CARDS`, `TX_CUR` / `TX_PROG`, `NEWS`, `PROGRAMS`. The transfer edges (`TX_EDGES`) are built in code in `index.html`. Bump `DATA_ASOF` in `data.js` and `VERSION` in `sw.js` when you change them.
 
 Data last verified: 21 Nov 2026. Ratios change without notice — confirm on the bank portal before transferring.
+
+## Gmail sync and backup (Goals tab)
+Gmail sync is read-only (`gmail.readonly`), runs entirely in the browser, and needs your own Google OAuth client ID (entered once, stored on device). The first scan reads back about a year; later scans fetch only new alerts. Axis (Atlas), DCB, Amex Plat Travel and MRCC spend feed their milestones and fee-waiver trackers; unmapped cards can be assigned from the transaction sheet. Applying overwrites a milestone's spend with the Gmail total for its card year.
+
+Goals also has a "Coming up" deadline list and a Backup card (JSON export/import of on-device state; loyalty PINs are never exported).
