@@ -1,6 +1,6 @@
 // CardIQ service worker — offline app shell, fresh HTML when online
-const VERSION = 'cardiq-v5-2026-11-28';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'cardiq-v6-2026-11-28';
+const SHELL = ['./', './index.html', './data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,7 +16,13 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.hostname === 'api.anthropic.com' || url.hostname.endsWith('googleapis.com') && url.pathname.includes('/gmail')) return;
 
-  // HTML: network-first so updates land immediately, cache fallback offline
+  // HTML + data.js: network-first so updates land immediately, cache fallback offline
+  const isData = url.origin === location.origin && url.pathname.endsWith('/data.js');
+  if (isData) {
+    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./data.js', copy)); return res; })
+      .catch(() => caches.match('./data.js')));
+    return;
+  }
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
       .catch(() => caches.match('./index.html')));
