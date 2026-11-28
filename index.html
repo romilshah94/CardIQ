@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Card IQ</title>
+<title>CardIQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -455,109 +455,34 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
   </div>
 </div>
 
+<script src="data.js"></script>
 <script>
+// ══════════════════════════════════════════════════════════
+// SAFE RENDERING HELPERS
+// esc():      escape untrusted text before putting it in innerHTML or an attribute.
+// safeHtml(): for model/web-search output. Keeps only a few formatting tags (no attributes),
+//             drops script/style entirely, and unwraps everything else to plain text.
+// ══════════════════════════════════════════════════════════
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const SAFE_TAGS=new Set(['B','STRONG','I','EM','BR','P','UL','OL','LI']);
+function safeHtml(html){
+  const doc=new DOMParser().parseFromString(String(html==null?'':html),'text/html'); // inert: no scripts run, no images load
+  const box=document.createElement('div');
+  (function walk(node,out){
+    node.childNodes.forEach(n=>{
+      if(n.nodeType===3){out.appendChild(document.createTextNode(n.nodeValue));}
+      else if(n.nodeType===1){
+        if(SAFE_TAGS.has(n.tagName)){const el=document.createElement(n.tagName.toLowerCase());walk(n,el);out.appendChild(el);}
+        else if(n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'){walk(n,out);}
+      }
+    });
+  })(doc.body,box);
+  return box.innerHTML;
+}
+
 // ══════════════════════════════════════════════════════════
 // MILESTONE DEFINITIONS
 // ══════════════════════════════════════════════════════════
-const MS_DEFS = [
-  {
-    id:'dcb_q',
-    card:'DCB Metal', emoji:'⚫', grad:'linear-gradient(135deg,#111827,#374151)',
-    name:'Quarterly Milestone',
-    period:'Apr – Jun 2026',
-    deadline:'2026-06-30',
-    type:'spend',
-    threshold:400000,       // ₹4L
-    rewardLabel:'10,000 Reward Points',
-    rewardValue:10500,       // 10k RP → Accor 2:1 = 5k × ₹2.1
-    rewardNote:'10k RP → Accor ALL 2:1 = 5,000 pts × ₹2.1',
-    baseRate:3.5,            // % effective on INR (3.33 RP × ₹1.05 CPP)
-    defaultSpend:260000,     // ₹2.6L pre-loaded from your current cycle
-    color:'#A78BFA',
-    urgent:true,
-  },
-  {
-    id:'dcb_yr',
-    card:'DCB Metal', emoji:'⚫', grad:'linear-gradient(135deg,#111827,#374151)',
-    name:'Annual Fee Waiver',
-    period:'FY 2025-26',
-    deadline:'2026-03-31',
-    type:'spend',
-    threshold:800000,        // ₹8L
-    rewardLabel:'Annual Fee Waiver',
-    rewardValue:10000,       // approx DCB Metal annual fee
-    rewardNote:'Waives ~₹10,000 annual fee',
-    baseRate:3.5,
-    defaultSpend:260000,
-    color:'#6D28D9',
-  },
-  {
-    id:'amex_pt1',
-    card:'Amex Plat Travel', emoji:'🌟', grad:'linear-gradient(135deg,#78350F,#B45309)',
-    name:'Milestone 1',
-    period:'CY 2026',
-    deadline:'2026-12-31',
-    type:'spend',
-    threshold:190000,
-    rewardLabel:'Travel Voucher (est. ₹6,000)',
-    rewardValue:6000,        // estimate — verify with Amex app
-    rewardNote:'Auto-credited travel voucher (~₹6k est.)',
-    baseRate:1.5,
-    defaultSpend:0,
-    color:'#F59E0B',
-    approx:true,
-  },
-  {
-    id:'amex_pt2',
-    card:'Amex Plat Travel', emoji:'🌟', grad:'linear-gradient(135deg,#78350F,#B45309)',
-    name:'Milestone 2',
-    period:'CY 2026',
-    deadline:'2026-12-31',
-    type:'spend',
-    threshold:400000,
-    rewardLabel:'Travel Voucher (est. ₹12,000)',
-    rewardValue:12000,
-    rewardNote:'Auto-credited travel voucher (~₹12k est.)',
-    baseRate:1.5,
-    defaultSpend:0,
-    color:'#D97706',
-    approx:true,
-    prevId:'amex_pt1',
-  },
-  {
-    id:'amex_pt3',
-    card:'Amex Plat Travel', emoji:'🌟', grad:'linear-gradient(135deg,#78350F,#B45309)',
-    name:'Milestone 3 — Taj Voucher',
-    period:'CY 2026',
-    deadline:'2026-12-31',
-    type:'spend',
-    threshold:700000,
-    rewardLabel:'Taj Hotels Voucher (~₹15,000)',
-    rewardValue:15000,
-    rewardNote:'Taj hotel voucher ~₹15k (auto-credited)',
-    baseRate:1.5,
-    defaultSpend:0,
-    color:'#EF4444',
-    approx:true,
-    prevId:'amex_pt2',
-  },
-  {
-    id:'mrcc_mo',
-    card:'Amex MRCC', emoji:'🎁', grad:'linear-gradient(135deg,#1E3A8A,#2563EB)',
-    name:'Monthly Bonus (4 txns)',
-    period:'June 2026',
-    deadline:'2026-06-30',
-    type:'transaction',
-    threshold:4,             // 4 transactions ≥ ₹1500
-    txnMin:1500,
-    rewardLabel:'1,000 Bonus MR',
-    rewardValue:1500,        // 1000 MR × ₹1.5 CPP
-    rewardNote:'1,000 bonus MR × ₹1.5 CPP = ₹1,500 value',
-    baseRate:3,              // base MR earn on non-portal
-    defaultSpend:0,          // txns done this month (0-4)
-    color:'#60A5FA',
-  },
-];
 
 // Live milestone state (user-editable, in-memory)
 const MS = {};
@@ -599,138 +524,10 @@ function daysLeft(deadline) {
 // ══════════════════════════════════════════════════════════
 // CATEGORY DATA
 // ══════════════════════════════════════════════════════════
-const CATS = [
-  { id:'ph',  e:'🏨', n:'Portal Hotels',       s:'via Hopper',         badge:'75.6%', bcls:'cbg', isForex:true,
-    best:'HSBC Premier', bsub:'Hopper → Accor ALL 1:1', rv:75.6, rc:'ng',
-    why:'36 pts/₹100 via Premier Hopper → Accor ALL 1:1 → ₹2.1/pt = ₹75.6 per ₹100. Highest return in your entire wallet.',
-    cav:'⚠️ 18k pts/month shared cap with flights. Prioritise hotel over flight bookings for cap allocation.',
-    alts:[{l:'TravelOne Hopper',r:'50.4%',n:'Fallback if Premier cap hit'},{l:'DCB SmartBuy',r:'33.3%',n:'10X hotels · 10k RP/mo cap'}],
-    dynCards:[
-      {id:'premier_h',card:'HSBC Premier Hopper',rate:75.6,note:'36 pts/₹100 → Accor ALL 1:1',cls:'top',ptsRate:36,ptsProg:'Accor pts'},
-      {id:'travelone_h',card:'TravelOne Hopper ⚡',rate:50.4,note:'24 pts/₹100 → Accor ALL 1:1 (18k cap)',cls:'hi',ptsRate:24,ptsProg:'Accor pts'},
-      {id:'dcb_sb_h',card:'DCB SmartBuy Hotels',rate:33.3,note:'10X total · 10k RP/mo cap · Accor 2:1',cls:'hi'},
-    ]
-  },
-  { id:'pf',  e:'✈️', n:'Portal Flights',      s:'via Hopper',         badge:'37.8%', bcls:'cbg', isForex:true,
-    best:'HSBC Premier', bsub:'Hopper → Accor ALL 1:1', rv:37.8, rc:'ng',
-    why:'18 pts/₹100 via Premier Hopper → Accor ALL 1:1 → ₹37.8 per ₹100. Beats TravelOne Hopper flights (33.6%).',
-    cav:'Hotels earn 36 pts vs flights 18 pts on same cap — prioritise hotel cap allocation.',
-    alts:[{l:'TravelOne Hopper',r:'33.6%',n:'Fallback (⚡ cashback to June)'},{l:'DCB SmartBuy',r:'~10%',n:'5X SmartBuy flights'}],
-    dynCards:[
-      {id:'premier_f',card:'HSBC Premier Hopper',rate:37.8,note:'18 pts/₹100 → Accor ALL 1:1',cls:'hi',ptsRate:18,ptsProg:'Accor pts'},
-      {id:'travelone_f',card:'TravelOne Hopper ⚡',rate:33.6,note:'16 pts/₹100 (cashback active)',cls:'hi',ptsRate:16,ptsProg:'Accor pts'},
-      {id:'dcb_sb_f',card:'DCB SmartBuy Flights',rate:10.5,note:'5X total on SmartBuy · Accor 2:1',cls:'md'},
-    ]
-  },
-  { id:'af',  e:'🛫', n:'Direct Airline MCC',  s:'airline websites',   badge:'17.7%', bcls:'cbw', isForex:true,
-    best:'Axis Atlas', bsub:'5 EM/₹100 → KrisFlyer 1:2', rv:17.7, rc:'nb',
-    why:'5 EDGE Miles/₹100 on airline MCC → KrisFlyer 1:2 = 10 miles → ₹1.6 CPP = ~17.7% net after forex.',
-    cav:'Uses Group A cap (30k/yr). Always prefer Premier Hopper portal when booking is possible.',
-    alts:[{l:'HSBC Premier Hopper',r:'37.8%',n:'Book via Hopper portal instead if available'}],
-    dynCards:[
-      {id:'atlas_a',card:'Axis Atlas',rate:17.7,note:'5 EM/₹100 → KrisFlyer 1:2 (Group A cap)',cls:'md',ptsRate:10,ptsProg:'KrisFlyer miles'},
-      {id:'premier_fx',card:'HSBC Premier base',rate:5.1,note:'3 pts/₹100 + 0.99% markup fallback',cls:'lo',ptsRate:3,ptsProg:'Accor pts'},
-    ]
-  },
-  { id:'gf',  e:'🌍', n:'Generic Forex',       s:'non-travel MCC',     badge:'5.1%', bcls:'cbw', isForex:true,
-    best:'HSBC Premier', bsub:'0.99% markup · 3 pts base', rv:5.1, rc:'nb',
-    why:'3 pts/₹100 → Accor ALL → ₹6.3/₹100. Minus 1.167% forex = ~5.1% net. Premier has lowest markup in stack.',
-    cav:'TravelOne cashback expires June 2026 → Premier default from July. Utilities/tax/e-wallets capped at ₹1L/mo.',
-    alts:[{l:'TravelOne (⚡ till June)',r:'~7.8%',n:'Still better while cashback active'},{l:'Amex Plat Charge',r:'~7.12%',n:'Best for MCC 7991'}],
-    dynCards:[
-      {id:'travelone_gf',card:'TravelOne ⚡ (till June)',rate:7.8,note:'3.5% cashback active · expires June 2026',cls:'md'},
-      {id:'amex_gf',card:'Amex Plat Charge',rate:7.12,note:'3X MR intl · best for MCC 7991',cls:'md'},
-      {id:'premier_gf',card:'HSBC Premier',rate:5.1,note:'3 pts + 0.99% markup (default from July)',cls:'lo'},
-    ]
-  },
-  { id:'gg',  e:'🎪', n:'GetYourGuide',        s:'MCC 7991 – entmt.',  badge:'7.12%', bcls:'cbw', isForex:true,
-    best:'Amex Plat Charge', bsub:'3X MR on international', rv:7.12, rc:'na',
-    why:'GetYourGuide = MCC 7991 (Entertainment). Premier/TravelOne Hopper do NOT apply. Amex Plat 3X MR/₹40 = ~7.12% net.',
-    cav:'This MCC is critical — always verify before booking. Klook=4722 earns TravelOne accelerated; GetYourGuide=7991 does not.',
-    alts:[{l:'HSBC Premier base',r:'~5.1%',n:'Only base 3 pts — Hopper not triggered'}],
-    dynCards:[
-      {id:'amex_gg',card:'Amex Plat Charge',rate:7.12,note:'3X MR/₹40 on international (MCC 7991)',cls:'md'},
-      {id:'premier_gg',card:'HSBC Premier base',rate:5.1,note:'Base 3 pts only — no Hopper on MCC 7991',cls:'lo'},
-    ]
-  },
-  { id:'kl',  e:'🎫', n:'Klook / Tours',       s:'MCC 4722',           badge:'7.67%', bcls:'cbw', isForex:true,
-    best:'TravelOne', bsub:'MCC 4722 accelerated', rv:7.67, rc:'na',
-    why:'Klook = MCC 4722 (Travel Agency) → TravelOne accelerated rate applies → ~7.67% net. Beats Amex Plat (~7.12%).',
-    cav:'⚡ TravelOne cashback expires June 2026. Post-June: Amex Plat Charge (~7.12%) beats Premier base (~5.1%).',
-    alts:[{l:'Amex Plat Charge',r:'~7.12%',n:'Best fallback from July 2026'}],
-    dynCards:[
-      {id:'travelone_kl',card:'TravelOne ⚡ (till June)',rate:7.67,note:'MCC 4722 accelerated · cashback active',cls:'md'},
-      {id:'amex_kl',card:'Amex Plat Charge',rate:7.12,note:'Best option from July 2026',cls:'md'},
-      {id:'premier_kl',card:'HSBC Premier base',rate:5.1,note:'Base rate only on MCC 4722',cls:'lo'},
-    ]
-  },
-  { id:'hd',  e:'🛎️', n:'Hotel Direct',       s:'marriott.com, accor.com, hyatt.com', badge:'16%', bcls:'cbw', isForex:false,
-    best:'Axis Atlas', bsub:'5 EM/₹100 hotel MCC → KrisFlyer 1:2', rv:16, rc:'nb',
-    why:'Direct hotel website bookings (not via Hopper/SmartBuy portal). Axis Atlas earns 5 EM/₹100 on hotel MCCs → KrisFlyer 1:2 = 10 miles at ₹1.6 CPP = 16% gross. Use when portal unavailable.',
-    cav:'Always prefer HSBC Premier Hopper portal (75.6%) when possible. Axis Group A cap 30k/yr — prioritise J/F class awards.',
-    alts:[{l:'HSBC Premier base',r:'6.3%',n:'3 pts/₹100 → Accor ALL 1:1 at ₹2.1'},{l:'Amex Plat Charge (FHR)',r:'~7.12%',n:'Fine Hotels & Resorts: free breakfast + room upgrade'}],
-    dynCards:[
-      {id:'atlas_hd',card:'Axis Atlas',rate:16,note:'5 EM/₹100 on hotel MCC → KrisFlyer 1:2 (Group A)',cls:'hi',ptsRate:10,ptsProg:'KrisFlyer miles'},
-      {id:'amex_fhr',card:'Amex Plat Charge (FHR)',rate:7.12,note:'Fine Hotels & Resorts: breakfast + upgrade + late checkout',cls:'md'},
-      {id:'premier_hd',card:'HSBC Premier base',rate:6.3,note:'3 pts/₹100 → Accor ALL 1:1 (no Hopper on direct)',cls:'lo',ptsRate:3,ptsProg:'Accor pts'},
-    ]
-  },
-  { id:'is',  e:'🛒', n:'INR Shopping',        s:'Amazon, SmartBuy',   badge:'', bcls:'', isForex:false,
-    best:'DCB SmartBuy', bsub:'3.33 RP/₹100 + milestone boost', rv:0, rc:'ng',
-    why:'Best all-round INR earner. SmartBuy portal gives higher multiples. Quarterly ₹4L → 10k RP milestone currently boosting effective rate.',
-    cav:'Enter ₹ amount below for milestone-adjusted comparison.',
-    alts:[{l:'MRCC Multiplier',r:'~15%',n:'If merchant is on Reward Multiplier portal (25k cap/mo)'},{l:'MRCC Monthly target',r:'+25%',n:'On 4 qualifying ₹1500+ txns for 1000 MR bonus'}],
-    dynCards:'inr', // special flag
-  },
-  { id:'dn',  e:'🍽️', n:'Dining',             s:'restaurants, cafes', badge:'', bcls:'', isForex:false,
-    best:'Amex MRCC', bsub:'10 MR/₹100 Reward Multiplier', rv:0, rc:'nb',
-    why:'10 MR/₹100 via Reward Multiplier portal = ~₹1.5/₹100 at ₹1.5 CPP. DCB Metal 3.33 RP/₹100 as fallback.',
-    cav:'Check Reward Multiplier portal. 25k bonus MR/mo cap shared with Plat Charge. No tab-switching.',
-    alts:[{l:'DCB Metal',r:'3.5%',n:'Best fallback — see milestone boost below'}],
-    dynCards:'inr',
-  },
-  { id:'atm', e:'🏧', n:'Overseas ATM',        s:'cash abroad',        badge:'0% FX', bcls:'cbg', isForex:true,
-    best:'IDFC First WOW', bsub:'0% markup · ₹199+GST flat', rv:0, rc:'ng',
-    why:'Only card for overseas ATM. 0% forex markup, 45-day IFP, ₹199+GST flat fee, treated as purchase.',
-    cav:'Always carry IDFC WOW travelling. Never use any other card for overseas ATM.',
-    alts:[],
-    dynCards:[{id:'idfc',card:'IDFC First WOW',rate:0,note:'0% markup · ₹199+GST flat · 45-day IFP',cls:'hi',special:'Best — only option'}],
-  },
-];
 
 // ══════════════════════════════════════════════════════════
 // CARDS DATA
 // ══════════════════════════════════════════════════════════
-const CARDS = [
-  { id:'pr', name:'HSBC Premier', iss:'HSBC India · Mastercard', isPrimary:true, network:'mc', img:'', grad:'linear-gradient(135deg,#0C4A6E,#0284C7)',
-    tags:[['PRIMARY · LIVE','tl'],['0.99% Forex','tg'],['36X Hopper Hotels','tb'],['18X Hopper Flights','tb']],
-    earn:[{c:'Hopper Hotels (replaces base)',r:'36 pts',u:'/₹100'},{c:'Hopper Flights (replaces base)',r:'18 pts',u:'/₹100'},{c:'Forex Base',r:'3 pts',u:'/₹100'}],
-    info:`<span class="ig">● NOW LIVE — Primary travel card</span><br><br><span class="ia">Forex markup: 0.99%</span> (~1.167% with GST) — lowest in stack<br><br>Transfer partners 1:1: Accor ALL · Air India · Qatar Privilege Club<br><br>Hopper cap: 18,000 pts/month shared (hotels + flights)<br><br><span class="io">⚠️</span> Utilities/tax/insurance/e-wallets → ₹1L/month cumulative cap<br><br>Confirm with RM if TravelOne pts merge into Premier pool before downgrade.`},
-  { id:'aa', name:'Axis Atlas', iss:'Axis Bank · Visa', network:'visa', img:'', grad:'linear-gradient(135deg,#1E3A8A,#6D28D9)',
-    tags:[['5X Travel','tb'],['2X Online','tb'],['Group A 30k/yr','to'],['4.13% Forex','tr']],
-    earn:[{c:'Airlines & Hotels (direct MCC)',r:'5 EM',u:'/₹100'},{c:'Online Spends',r:'2 EM',u:'/₹100'},{c:'All Other',r:'1 EM',u:'/₹100'}],
-    info:`Transfer partners (post-April 2, 2026):<br>• SQ KrisFlyer 1:2 <span style="background:var(--goldd);color:var(--gold);font-size:10px;padding:1px 5px;border-radius:3px">Group A</span><br>• Qantas 1:2 <span style="background:var(--goldd);color:var(--gold);font-size:10px;padding:1px 5px;border-radius:3px">Group A</span><br>• Air India 1:1 · ITC→Marriott (Group B) · JAL (last resort)<br><br><span class="iw">REMOVED:</span> Accor ALL, Marriott direct, Qatar, BA (devalued 2:1)<br><br><strong>Group A deploy deadline: Dec 31, 2026</strong>`},
-  { id:'dc', name:'Diners Club Black Metal', iss:'HDFC Bank · Diners', network:'dc', img:'', grad:'linear-gradient(135deg,#111827,#374151)',
-    tags:[['10X SmartBuy Hotels','tb'],['Global Valueback','tg'],['₹4L Quarterly','to']],
-    earn:[{c:'All Spends (base)',r:'3.33 RP',u:'/₹100 (5 RP/₹150)'},{c:'SmartBuy Hotels',r:'10X total',u:'⚠️ 10k RP/mo cap'},{c:'SmartBuy Flights',r:'5X total',u:''}],
-    info:`Hotel bonus cap: 10,000 RP/mo (~₹33,333 hotel spend)<br><br>Global Valueback: 1% forex cashback → 1.36% net forex cost<br><br>Milestones: Quarterly ₹4L → 10k RP | Annual ₹8L → fee waiver<br><br><span class="ig">Finnair chain:</span> DCB → Finnair 1:1 → BA Avios 1:1 → Qatar 1:1 (all instant, same-day)`},
-  { id:'to', name:'HSBC TravelOne', iss:'HSBC India · Mastercard', network:'mc', img:'', grad:'linear-gradient(135deg,#881337,#C2410C)',
-    tags:[['Hopper 24X Hotels','tb'],['1:1 Accor ALL','tg'],['⚡ Cashback June','to'],['Review Aug 2026','tr']],
-    earn:[{c:'Hopper Hotels (replaces base)',r:'24 pts',u:'/₹100'},{c:'Hopper Flights (replaces base)',r:'16 pts',u:'/₹100'},{c:'Base',r:'4 pts',u:'/₹100'}],
-    info:`Hopper cap: 18,000 pts/month shared<br><br><span class="io">⚡ 3.5% forex cashback expires June 2026</span><br><br>MCC: Klook=4722 ✅ · GetYourGuide=7991 ❌ (base only)<br><br><span class="iw">⚠️ Renewal: August 2026.</span> With Premier live, evaluate closure. Confirm TravelOne pts merge with RM.`},
-  { id:'ap', name:'Amex Platinum Charge', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#1F2937,#4B5563)',
-    tags:[['3X MR Intl','tb'],['Xcelerator 20X','to'],['FHR Hotels','to']],
-    earn:[{c:'International base',r:'3X MR',u:'/₹40'},{c:'Xcelerator – Darveys',r:'20X MR',u:''},{c:'Xcelerator – Tata CLiQ Luxury',r:'10X MR',u:''},{c:'Reward Multiplier portal',r:'up to 5X',u:'⚠️ 25k cap/mo'}],
-    info:`Best for: MCC 7991 (GetYourGuide) ~7.12% net<br><br>Fine Hotels & Resorts: Free breakfast, late checkout, upgrades<br><br>Transfer: Marriott · KrisFlyer · BA Avios · AsiaMiles · Air India<br><br><span class="iw">Cash withdrawal suspended in India.</span> 4.13% forex markup.`},
-  { id:'pt', name:'Amex Platinum Travel', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#78350F,#B45309)',
-    tags:[['₹1.9L Milestone','tb'],['₹7L Taj Voucher','to'],['Auto-credited','tg']],
-    earn:[{c:'All Spends',r:'MR Points',u:'standard earn'}],
-    info:`Milestones (post-March 9, 2026): ₹1.9L · ₹4L · ₹7L (Taj voucher) — all auto-credited<br><br>See 🎯 Miles tab for live milestone tracking and effective return calculation.`},
-  { id:'mr', name:'Amex MRCC', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#1E3A8A,#2563EB)',
-    tags:[['10 MR/₹100 portal','tp'],['Monthly Bonus','tg']],
-    earn:[{c:'Reward Multiplier Portal',r:'10 MR',u:'/₹100 (25k cap/mo)'},{c:'Base',r:'1 MR',u:'/₹50'}],
-    info:`Best use: All Reward Multiplier portal spend → 10 MR/₹100 = ~₹1.5/₹100 at ₹1.5 CPP<br><br>Rules: No tab-switching · Full payment via Amex · 25k bonus MR/mo cap shared with Plat Charge<br><br>Monthly bonus: 4× transactions ≥ ₹1,500 → 1,000 bonus MR (= ₹1,500). See 🎯 Miles tab.`},
-];
 
 // ══════════════════════════════════════════════════════════
 // TABS
@@ -1068,19 +865,6 @@ function togcard(id){document.getElementById('cd-'+id).classList.toggle('op');do
 // ══════════════════════════════════════════════════════════
 // OPTIMIZE TAB
 // ══════════════════════════════════════════════════════════
-const RETURNS=[
-  {s:'Premier Hopper Hotels',c:'HSBC Premier',v:'75.6%',cls:'top',isnew:true},
-  {s:'Premier Hopper Flights',c:'HSBC Premier',v:'37.8%',cls:'hi',isnew:true},
-  {s:'TravelOne Hopper Hotels',c:'TravelOne ⚡',v:'50.4%',cls:'hi',isnew:false},
-  {s:'TravelOne Hopper Flights',c:'TravelOne ⚡',v:'33.6%',cls:'hi',isnew:false},
-  {s:'DCB SmartBuy Hotels',c:'DCB Metal',v:'33.3%',cls:'hi',isnew:false},
-  {s:'MRCC Reward Multiplier',c:'MRCC',v:'~15%',cls:'md',isnew:false},
-  {s:'Direct Airline MCC',c:'Axis Atlas',v:'17.7%',cls:'md',isnew:false},
-  {s:'DCB + Quarterly Milestone*',c:'DCB Metal',v:'~11%',cls:'md',isnew:true},
-  {s:'Premier Generic Forex',c:'HSBC Premier',v:'~5.1%',cls:'lo',isnew:true},
-  {s:'Klook MCC 4722',c:'TravelOne ⚡',v:'7.67%',cls:'md',isnew:false},
-  {s:'GetYourGuide MCC 7991',c:'Amex Plat Charge',v:'7.12%',cls:'lo',isnew:false},
-];
 function buildOpt(){
   const el=document.getElementById('screen-optimize');
   const rtrows=RETURNS.map(r=>`<div class="rtrow"><div><div class="rtspend">${r.s}${r.isnew?'<span class="newtag">updated</span>':''}</div><div class="rtcard">${r.c}</div></div><div class="rtval ${r.cls}">${r.v}</div></div>`).join('');
@@ -1168,12 +952,12 @@ function chipq(t){document.getElementById('ci').value=t;send()}
 function botmsg(text,typing=false){
   const cl=document.getElementById('cl'),d=document.createElement('div');d.className='mbot';
   if(typing){d.id='typing';d.innerHTML=`<div class="mbub"><span class="typing"><span></span><span></span><span></span></span></div>`}
-  else{const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});d.innerHTML=`<div class="mbub">${text}</div><div class="mtime">${t}</div>`}
+  else{const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});d.innerHTML=`<div class="mbub">${safeHtml(text)}</div><div class="mtime">${t}</div>`}
   cl.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d;
 }
 function usermsg(text){
   const cl=document.getElementById('cl'),d=document.createElement('div');d.className='muser';
-  d.innerHTML=`<div class="mbub">${text}</div><div class="mtime">${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>`;
+  d.innerHTML=`<div class="mbub">${esc(text)}</div><div class="mtime">${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>`;
   cl.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});
 }
 async function send(){
@@ -1191,203 +975,16 @@ async function send(){
     t.remove();botmsg(resp);
   }catch(err){
     t.remove();
-    botmsg('⚠️ '+err.message+'<br><br>Cached: '+reply(text));
+    botmsg('⚠️ '+esc(err.message)+'<br><br>Cached: '+reply(text));
   }
 }
 // ══════════════════════════════════════════════════════════
 // NEWS DATA
 // ══════════════════════════════════════════════════════════
-const NEWS = [
-  {
-    id:'ai_fest', hot:true,
-    title:'Air India Maharaja Club — Points Fest',
-    summary:'Up to 50% bonus Maharaja Points when converting from 100+ eligible partners. Register at airindia.com/maharaja-club/points-fest before transferring.',
-    src:'Live From A Lounge', srcCls:'src-lfal',
-    url:'https://livefromalounge.com/air-india-points-fest-may-2026/',
-    date:'May 2026', expires:'May 31, 2026',
-    tags:['Live Offer','Airlines'],
-    warn:'⚠️ Axis Bank + HSBC India excluded from bonus. HDFC DCB eligible.',
-    impact:'🟢 High — use HDFC DCB to transfer to Maharaja Club this month for 50% more miles.',
-  },
-  {
-    id:'ac_aeroplan', hot:true,
-    title:'Air Canada Aeroplan — Up to 90% Bonus on Buy',
-    summary:'Targeted offer on buying Aeroplan points — ~₹1,380 per 1,000 pts at top tier. Per-transaction limit raised to 500,000 pts. Billed in CAD; no tax outside Canada.',
-    src:'The Double Dip', srcCls:'src-dip',
-    url:'https://doubledip.in/blog/air-canada-aeroplan-up-to-90-bonus-on-buying-points-may-2026',
-    date:'May 2026', expires:'May 31, 2026',
-    tags:['Live Offer','Buy Points','Airlines'],
-    impact:'🟡 Medium — only if you have Aeroplan redemptions planned.',
-  },
-  {
-    id:'ai_reval', hot:false,
-    title:'Air India Award Chart Revaluation — Full Analysis',
-    summary:'Significant changes to Maharaja Club redemption rates from April 2026. Some sweet spots removed; India–Europe rates adjusted. Read before your next AI redemption.',
-    src:'The Double Dip', srcCls:'src-dip',
-    url:'https://doubledip.in/blog/air-india-revaluation-april-2026',
-    date:'April 2026',
-    tags:['Airlines','Strategy'],
-    impact:'🔴 High — check this before redeeming any Maharaja Club points.',
-  },
-  {
-    id:'qatar_relief', hot:false,
-    title:'Qatar Privilege Club Tier Relief (Feb–May 2026)',
-    summary:'Tiers expiring Feb 28–May 31, 2026 may be extended if ≥90% of required Qpoints earned by renewal date. Standard thresholds otherwise unchanged.',
-    src:'Loyalty Lobby', srcCls:'src-ll',
-    url:'https://loyaltylobby.com/2026/03/29/qatar-airways-clarifies-privilege-club-tier-extensions-qualification-requirements-for-february-28-may-31-2026-3rd-update/',
-    date:'March 2026', expires:'May 31, 2026',
-    tags:['Airlines','Status'],
-    impact:'🟡 Low — check your QR Privilege Club account if tier was due to expire.',
-  },
-  {
-    id:'accor_plat', hot:false,
-    title:'Accor Platinum Strategy 2026',
-    summary:'Complete guide to reaching ALL Platinum (60 nights / 14,000 status pts) and maximising value for Indian cardholders. Premier Hopper hotel bookings are now the most efficient earn path.',
-    src:'The Double Dip', srcCls:'src-dip',
-    url:'https://doubledip.in/blog/accor-platinum-2026',
-    date:'2026',
-    tags:['Hotels','Strategy'],
-    impact:'🟢 High — highly relevant. Premier Hopper hotels give 75.6% gross return toward Accor.',
-  },
-  {
-    id:'avios_india', hot:false,
-    title:'Why Avios is the Best Starting Point for Indian Travelers',
-    summary:'BA Avios is flexible, transferable from multiple Indian cards, and great for QR/IB/BA redemptions. DCB → Finnair → BA is the recommended transfer chain.',
-    src:'The Double Dip', srcCls:'src-dip',
-    url:'https://doubledip.in/blog/why-i-recommend-avios-to-every-indian-starting-with-points',
-    date:'2026',
-    tags:['Strategy'],
-    impact:'🟡 Medium — strategic read, especially for your DCB Finnair chain.',
-  },
-];
 
 // ══════════════════════════════════════════════════════════
 // LOYALTY PROGRAMS
 // ══════════════════════════════════════════════════════════
-const PROGRAMS = [
-  {
-    id:'ai',
-    name:'Air India Maharaja Club',
-    short:'MAHARAJA CLUB',
-    emoji:'🇮🇳',
-    bg:'linear-gradient(135deg,#8B0000 0%,#C41E3A 100%)',
-    logo:'https://logo.clearbit.com/airindia.com',
-    status:'Platinum',
-    statusBg:'rgba(167,139,250,.2)',statusTxt:'var(--purple)',
-    // Progress: Platinum is the top tier. Maintain with 60 flights or 45k tier points/yr.
-    prog:[{label:'Maintain Platinum (Tier Pts)',cur:0,target:45000,unit:'tier pts',color:'var(--purple)',note:'6 tier pts per ₹100 on AI flights'}],
-    nextTier:null,
-    nextTierLabel:'Platinum is the highest tier',
-    perks:['3 upgrade vouchers/yr','20kg extra baggage','Priority check-in & boarding','Star Alliance Gold benefits','Lounge access on AI flights'],
-    partners:'HDFC DCB (1:1), HSBC TravelOne (1:1), Amex Platinum, Axis Atlas (1:1)',
-    hotOffer:'🔥 Points Fest May 2026: 50% bonus via HDFC DCB transfers (Axis/HSBC excluded)',
-    lsKey:'loy_ai',
-  },
-  {
-    id:'accor',
-    name:'Accor ALL',
-    short:'ALL – ACCOR LIVE LIMITLESS',
-    emoji:'🏨',
-    bg:'linear-gradient(135deg,#1A0533 0%,#7B2D8B 100%)',
-    logo:'https://logo.clearbit.com/accor.com',
-    status:'Gold',
-    statusBg:'rgba(251,191,36,.18)',statusTxt:'var(--gold)',
-    prog:[{label:'Progress to Platinum',cur:30,target:60,unit:'nights',color:'var(--purple)',note:'Platinum = 60 elite nights or 14,000 status pts/yr'}],
-    nextTier:'Platinum',
-    nextTierLabel:'Platinum: 60 nights or 14,000 status pts',
-    maintainLabel:'Maintain Gold: 30 nights or 7,000 status pts/yr',
-    perks:['Late checkout 4pm (Platinum)','Welcome drink','Priority check-in','Room upgrade when available','10% F&B discount'],
-    partners:'HSBC Premier Hopper 1:1 (75.6% gross), TravelOne 1:1, DCB SmartBuy 2:1',
-    hotOffer:'💡 Premier Hopper hotels = fastest path to Accor Platinum nights + points',
-    lsKey:'loy_accor',
-  },
-  {
-    id:'marriott',
-    name:'Marriott Bonvoy',
-    short:'BONVOY',
-    emoji:'🏩',
-    bg:'linear-gradient(135deg,#660000 0%,#A52020 100%)',
-    logo:'https://logo.clearbit.com/marriott.com',
-    status:'Titanium Elite',
-    statusBg:'rgba(251,146,60,.18)',statusTxt:'var(--amber)',
-    prog:[{label:'Progress to Ambassador',cur:75,target:100,unit:'nights',color:'var(--amber)',note:'Ambassador = 100 nights + $23,000 spend'},{label:'Annual Spend (Ambassador)',cur:0,target:23000,unit:'USD',color:'var(--gold)',note:'Both nights AND spend required'}],
-    nextTier:'Ambassador Elite',
-    nextTierLabel:'Ambassador: 100 nights + $23,000 spend',
-    maintainLabel:'Maintain Titanium: 75 nights/yr. Status valid through Feb 2028.',
-    perks:['Suite upgrades (select)','48hr Suite Night Guarantee','Lounge access','75% bonus pts','Choice benefit','Your24 checkout'],
-    partners:'Amex Platinum Charge (direct), HSBC TravelOne (1:1), Atlas → ITC → Marriott (Group B)',
-    hotOffer:'💡 Marriott Titanium status valid through Feb 2028 — soft landing if not requalified.',
-    lsKey:'loy_marriott',
-  },
-  {
-    id:'krisflyer',
-    name:'Singapore Airlines KrisFlyer',
-    short:'KRISFLYER',
-    emoji:'🇸🇬',
-    bg:'linear-gradient(135deg,#003087 0%,#0055A5 100%)',
-    logo:'https://logo.clearbit.com/singaporeair.com',
-    status:'Member',
-    statusBg:'rgba(56,189,248,.15)',statusTxt:'var(--accent)',
-    prog:[{label:'To Elite Silver',cur:0,target:25000,unit:'Elite miles',color:'var(--accent)',note:'Elite Silver: 25k Elite miles/12 months'}],
-    nextTier:'Elite Silver',
-    nextTierLabel:'Elite Silver: 25,000 Elite miles in 12 months',
-    perks:['Earn miles on SQ, SilkAir, Scoot','Partner hotel/car transfers','Best J/F class award redemptions for Indians'],
-    partners:'Axis Atlas 1:2 (Group A cap, best path), HDFC DCB 1:1, HSBC Premier/TravelOne 1:1, Amex Plat',
-    hotOffer:'💡 Axis Atlas → KrisFlyer 1:2 = 10 miles/₹100 on airline MCC. Best value: SQ J class to Europe (~67.5k miles).',
-    lsKey:'loy_kf',
-  },
-  {
-    id:'avios',
-    name:'British Airways Executive Club',
-    short:'AVIOS',
-    emoji:'🇬🇧',
-    bg:'linear-gradient(135deg,#003580 0%,#075AAA 100%)',
-    logo:'https://logo.clearbit.com/britishairways.com',
-    status:'Member',
-    statusBg:'rgba(56,189,248,.15)',statusTxt:'var(--accent)',
-    prog:[{label:'Tier Points (to Silver)',cur:0,target:600,unit:'tier pts',color:'var(--accent)',note:'BA Silver: 600 tier points/yr'}],
-    nextTier:'Bronze / Silver',
-    nextTierLabel:'Bronze: 300 tier pts · Silver: 600 tier pts',
-    perks:['Avios shared pool with QR, Iberia, Aer Lingus','Oneworld partner benefits with status','Short-haul India redemptions'],
-    partners:'DCB → Finnair 1:1 → BA Avios 1:1 (instant, same-day), HSBC TravelOne 1:1, Amex Plat',
-    hotOffer:'💡 DCB → Finnair → BA chain doubles Avios yield vs DCB → Qatar direct (2:1).',
-    lsKey:'loy_avios',
-  },
-  {
-    id:'qatar',
-    name:'Qatar Airways Privilege Club',
-    short:'PRIVILEGE CLUB',
-    emoji:'🇶🇦',
-    bg:'linear-gradient(135deg,#5C0632 0%,#8B0041 100%)',
-    logo:'https://logo.clearbit.com/qatarairways.com',
-    status:'Member',
-    statusBg:'rgba(251,191,36,.15)',statusTxt:'var(--gold)',
-    prog:[{label:'Qpoints (to Silver)',cur:0,target:150,unit:'Qpoints',color:'var(--gold)',note:'Silver: 150 Qpoints/12 months'}],
-    nextTier:'Silver',
-    nextTierLabel:'Silver: 150 Qpoints · Gold: 270 · Platinum: 600',
-    perks:['Avios shared with BA / Iberia','Al Maha lounge DOH (Platinum)','Oneworld Gold (Platinum = Oneworld Emerald)'],
-    partners:'HSBC TravelOne → Qatar 1:1, DCB → Finnair → BA → Qatar (all 1:1 instant)',
-    hotOffer:'ℹ️ Tier relief active through May 31, 2026 if your tier was expiring — check your account.',
-    lsKey:'loy_qr',
-  },
-  {
-    id:'finnair',
-    name:'Finnair Plus',
-    short:'FINNAIR PLUS',
-    emoji:'🇫🇮',
-    bg:'linear-gradient(135deg,#003580 0%,#00559E 100%)',
-    logo:'https://logo.clearbit.com/finnair.com',
-    status:'Member',
-    statusBg:'rgba(56,189,248,.12)',statusTxt:'var(--accent)',
-    prog:[],
-    nextTier:null,
-    nextTierLabel:'Base member — used for DCB→Finnair→BA Avios transfer chain',
-    perks:['Free transfer to BA Avios 1:1 (instant)','Transfers from HDFC DCB Metal instant'],
-    partners:'HDFC DCB Metal → Finnair 1:1 (instant) → BA Avios 1:1 → Qatar Avios 1:1',
-    hotOffer:'💡 Primary purpose: DCB→Finnair→BA chain. Keep account active. Avios transfers don\'t reset 18-month expiry.',
-    lsKey:'loy_finnair',
-  },
-];
 
 // ══════════════════════════════════════════════════════════
 // NEWS TAB
@@ -1506,7 +1103,7 @@ function renderLoyCard(p){
         <button class="acct-edit" onclick="event.stopPropagation();editLoy('${p.id}')">Edit</button>
       </div>
       <div class="acct-input-wrap" id="ai-${p.id}">
-        <input class="acct-field" id="af-num-${p.id}" type="text" placeholder="Account / Member number" value="${saved.num||''}">
+        <input class="acct-field" id="af-num-${p.id}" type="text" placeholder="Account / Member number" value="${esc(saved.num)}">
         <input class="acct-field" id="af-pin-${p.id}" type="text" placeholder="PIN / Password (optional)">
         <button class="acct-save" onclick="saveLoy('${p.id}')">Save</button>
       </div>
@@ -1607,21 +1204,23 @@ document.getElementById('am-input').addEventListener('keydown',e=>{if(e.key==='E
 function buildSystemPrompt(){
   const msSnap=MS_DEFS.map(d=>{
     const e=msEffRate(d),rem=msRemaining(d);
-    return d.type==='transaction'
+    const exp=daysLeft(d.deadline)<0?` [deadline ${d.deadline} PASSED]`:'';
+    return (d.type==='transaction'
       ?`${d.card} ${d.name}: ${MS[d.id]}/4 txns, ${e.done?'DONE':e.rate.toFixed(0)+'% eff'}`
-      :`${d.card} ${d.name}: ${lakhs(MS[d.id])}/${lakhs(d.threshold)}, ${rem>0?lakhs(rem)+' left':'DONE'}, ${e.rate.toFixed(1)}% eff`;
+      :`${d.card} ${d.name}: ${lakhs(MS[d.id])}/${lakhs(d.threshold)}, ${rem>0?lakhs(rem)+' left':'DONE'}, ${e.rate.toFixed(1)}% eff`)+exp;
   }).join(' | ');
-  return `You are CardIQ, a credit card strategy assistant for Romil's Indian wallet. Be concise and specific.
+  return `You are CardIQ, a credit card strategy assistant for ${SYS_FACTS.owner}'s Indian wallet. Be concise and specific.
+Today's date: ${new Date().toISOString().slice(0,10)}. Some facts below carry dates; if a deadline or offer has already passed, say it may be out of date instead of presenting it as current.
 
-CARDS: HSBC Premier (36X Hopper hotels=75.6% | 18X flights=37.8% | 3pts base | 0.99% FX | 18k pts/mo cap | Accor/AI/Qatar 1:1) · Axis Atlas (5 EM/₹100 hotel+airline MCCs | KrisFlyer 1:2 | 30k Group A/yr | 2 EM online | 4.13% FX) · DCB Metal HDFC Diners (3.33 RP/₹100 base | 10X SmartBuy hotels | Accor 2:1 | ₹4L quarterly milestone | Finnair 1:1 chain) · HSBC TravelOne (24X Hopper hotels=50.4% | 3.5% FX cashback EXPIRES June 2026) · Amex Plat Charge (3X MR intl | FHR hotels | best for MCC 7991 GetYourGuide) · Amex Plat Travel (₹1.9L/₹4L/₹7L milestones) · Amex MRCC (10 MR/₹100 Reward Multiplier portal | 4 txns ≥₹1.5k = 1000 bonus MR/mo) · IDFC WOW (overseas ATM only | 0% FX)
+CARDS: ${SYS_FACTS.cards}
 
-VALUATIONS: Accor ALL ₹2.1/pt · KrisFlyer ₹1.6 CPP · Amex MR ₹1.5 CPP · Marriott ₹0.8 CPP
+VALUATIONS: ${SYS_FACTS.valuations}
 
 MILESTONES (live state): ${msSnap}
 
-LOYALTY: Accor ALL Gold (30/60 nights to Platinum) · Marriott Titanium Elite (75/100 nights, valid Feb 2028) · Air India Maharaja Platinum · KrisFlyer Member · BA Avios Member · Qatar Privilege Member · Finnair Plus
+LOYALTY: ${SYS_FACTS.loyalty}
 
-TOP ROUTES: Portal hotels→Premier Hopper (75.6%) · Portal flights→Premier Hopper (37.8%) · INR spends→DCB+milestone · Forex generic→Premier (5.1%) · GetYourGuide (MCC 7991)→Amex Plat · Klook (MCC 4722)→TravelOne till June · Direct airline/hotel MCC→Axis Atlas · Overseas ATM→IDFC WOW
+TOP ROUTES: ${SYS_FACTS.routes}
 
 Use web_search for current offers, news, or promotions. Answer in 2-4 short paragraphs max. Use HTML bold tags for key numbers.`;
 }
@@ -1774,8 +1373,8 @@ function _showGmailSheet(txns){
     <div class="txn-item${t.sel?' sel':''}" onclick="_toggleTxn(${i})">
       <div class="txn-check${t.sel?' on':''}">${t.sel?'✓':''}</div>
       <div class="txn-info">
-        <div class="txn-merchant">${t.merchant}</div>
-        <div class="txn-detail">${t.cardShort||t.card} · ${t.cat} · ${t.date.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div>
+        <div class="txn-merchant">${esc(t.merchant)}</div>
+        <div class="txn-detail">${esc(t.cardShort||t.card)} · ${esc(t.cat)} · ${t.date.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div>
       </div>
       <div class="txn-amt">₹${t.amount.toLocaleString('en-IN')}</div>
     </div>`).join('');
