@@ -151,6 +151,18 @@ const CATS = [
       {id:'ap_vc_a',card:'Plat Charge ShopWise · Amazon',rate:7.0,note:'12.5 MR on total incl. 1.77% fee',cls:'md',ptsRate:12.5,ptsProg:'MR'},
     ]
   },
+  { id:'sw', e:'🛍️', n:'Online brands', s:'Flipkart, Myntra, Swiggy… via ShopWise', badge:'8.75%', bcls:'cbg', isForex:false,
+    best:'Plat Charge via ShopWise voucher', bsub:'Buy the brand\'s e-voucher, then pay with it', rv:8.75, rc:'ng',
+    why:'On Plat Charge, a ShopWise e-voucher earns 5X = 12.5 MR/₹100 ≈ 8.75%, against 6.3% paying the brand directly on HSBC Premier. Amazon nets ~7.1% after its fee.',
+    cav:'Buying through the brand\'s own site no longer earns extra since Reward Multiplier shut on 30 Sep 2026; only the voucher route does. MRCC earns about 2.8% on ShopWise, below Premier direct, so keep MRCC for its monthly bonuses.',
+    alts:[{l:'HSBC Premier direct',r:'6.3%',n:'3 pts/₹100 → Accor'},{l:'MRCC via ShopWise',r:'~2.8%',n:'2X = 4 MR/₹100 · rate unverified'}],
+    brands:true,
+    dynCards:[
+      {id:'ap_sw',card:'Plat Charge · ShopWise voucher',rate:8.75,note:'12.5 MR/₹100, no fee on most brands',cls:'hi',ptsRate:12.5,ptsProg:'MR'},
+      {id:'pr_sw',card:'HSBC Premier direct',rate:6.3,note:'3 pts/₹100 → Accor 1:1',cls:'md',ptsRate:3,ptsProg:'HSBC pts'},
+      {id:'mr_sw',card:'MRCC · ShopWise voucher',rate:2.8,note:'4 MR/₹100 (2X, unverified)',cls:'lo',ptsRate:4,ptsProg:'MR'},
+    ]
+  },
   { id:'ut', e:'💡', n:'Utilities', s:'electricity, broadband', badge:'7.1%', bcls:'cbw', isForex:false,
     best:'Plat Charge → Amazon Pay', bsub:'ShopWise voucher, then pay bill', rv:7.1, rc:'na',
     why:'Buy an Amazon Pay voucher via ShopWise on Plat Charge (~7.1% net of fee) and pay the bill with it. Beats Premier direct (6.3%).',
@@ -211,7 +223,7 @@ const CARDS = [
     info:`<strong>MR transfer list (checked 18 Aug 2026)</strong><br>• Marriott 1:1 · Hilton 1:1.5 (up from 0.9) · Virgin 5:4 (up from 2:1)<br>• KrisFlyer, BA, Qatar, Asia Miles 2:1<br>• <span class="iw">Etihad dropped 1 Jul 2026</span> · Emirates suspended · no Accor route<br><br>Forex 3.5% + GST (4.13%). At ₹0.7/MR the forex earn is weak — Premier wins abroad.`},
   { id:'mr', name:'Amex MRCC', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#1E3A8A,#2563EB)',
     tags:[['2 bonuses / month','tg'],['Reward Multiplier closed','tr']],
-    earn:[{c:'Base',r:'1 MR',u:'/₹50'},{c:'4 txns ≥ ₹1,500',r:'+1,000 MR',u:'/month'},{c:'₹20K monthly spend',r:'+1,000 MR',u:'/month (stacks)'}],
+    earn:[{c:'Base',r:'1 MR',u:'/₹50'},{c:'ShopWise (2X, unverified)',r:'4 MR',u:'/₹100'},{c:'4 txns ≥ ₹1,500',r:'+1,000 MR',u:'/month'},{c:'₹20K monthly spend',r:'+1,000 MR',u:'/month (stacks)'}],
     info:`Reward Multiplier shut 30 Sep 2026.<br><br>Both monthly bonuses stack — 2,000 MR (≈₹1,400) for ₹20K of non-voucher spend in ≥4 txns. Put voucher spend on Plat Charge ShopWise instead.`},
 ];
 
@@ -233,6 +245,27 @@ const RETURNS=[
 ];
 
 // ── NEWS ──
+// ── ShopWise (Amex e-voucher platform, replaced GYFTR Feb 2026; Reward Multiplier brand portal shut 30 Sep 2026) ──
+// Buy a brand's e-voucher on ShopWise with an Amex card, then pay the brand with it.
+// pts = MR per ₹100 of voucher. MR valued at ₹0.7. fee = convenience fee incl. GST, charged on the voucher value.
+const SHOPWISE = {
+  mrVal: 0.7,
+  cards: [
+    { id:'ap', name:'Plat Charge', pts:12.5, mult:'5X', verified:true,  src:'Amex Platinum Card benefits page' },
+    { id:'mr', name:'MRCC',        pts:4,    mult:'2X', verified:false, src:'Amex rewards page lists a 2X tier; MRCC not named there' },
+  ],
+  brands: [
+    { n:'Amazon Pay / Shopping', fee:0.0177, cap:'₹10K/month', note:'1.5% + GST fee since 25 Jul 2025' },
+    { n:'Flipkart',  fee:0 }, { n:'Myntra', fee:0 }, { n:'Nykaa', fee:0 },
+    { n:'Swiggy',    fee:0 }, { n:'Zomato', fee:0 }, { n:'Blinkit', fee:0 },
+    { n:'BigBasket', fee:0 }, { n:'Croma',  fee:0 }, { n:'Tata CLiQ', fee:0 },
+    { n:'MakeMyTrip', fee:0 }, { n:'Uber',  fee:0 },
+  ],
+  caveat:'Fees: only Amazon is known to carry one; brand list and fees from third-party summaries, so check the voucher page before paying. Voucher spend may not count toward MRCC\'s monthly bonuses.',
+};
+// Net return % on ₹100 of voucher: MR is earned on the amount charged (voucher + fee).
+const swNet = (pts, fee) => +(pts * SHOPWISE.mrVal * (1 + fee) - fee * 100).toFixed(2);
+
 // Time-bound earn offers. Each one joins the home "Next up" ranking alongside milestones and fee waivers.
 const OFFERS = [
   { card:'Amex Platinum Charge', name:'Air India 10X (Xcelerator)', end:'2027-07-31',

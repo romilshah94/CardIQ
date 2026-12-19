@@ -780,6 +780,18 @@ function daysLeft(deadline) {
 // ══════════════════════════════════════════════════════════
 // SPEND TAB
 // ══════════════════════════════════════════════════════════
+// ShopWise brand grid: net return per Amex card after any convenience fee
+function swTable(){
+  const cs=SHOPWISE.cards;
+  const head=`<tr><th style="text-align:left;padding:8px 6px">Brand voucher</th>${cs.map(c=>`<th style="text-align:right;padding:8px 6px">${c.name}<br><span style="font-weight:400;color:var(--muted);font-size:11px">${c.mult}${c.verified?'':' · unverified'}</span></th>`).join('')}</tr>`;
+  const rows=SHOPWISE.brands.map(b=>`<tr style="border-top:1px solid var(--line,rgba(128,128,128,.18))">
+    <td style="padding:8px 6px"><div style="font-weight:600">${esc(b.n)}</div><div style="color:var(--muted);font-size:11px">${b.fee?`Fee ${(b.fee*100).toFixed(2)}%`:'No fee known'}${b.cap?' · cap '+esc(b.cap):''}</div></td>
+    ${cs.map(c=>{const v=swNet(c.pts,b.fee);return `<td style="text-align:right;padding:8px 6px;font-family:var(--mono);font-weight:600;${v>=6.3?'color:var(--accent)':v<3?'color:var(--muted)':''}">${v.toFixed(1)}%</td>`;}).join('')}
+  </tr>`).join('');
+  return `<div class="alts-hd">ShopWise brands on your Amex cards</div>
+  <div class="ms-card" style="padding:4px 8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">${head}${rows}</table>
+  <div style="color:var(--muted);font-size:11px;padding:8px 6px">Highlighted rates beat HSBC Premier direct (6.3%). ${esc(SHOPWISE.caveat)}</div></div>`;
+}
 function renderSpendResult(id, amt){
   const c = CATS.find(x=>x.id===id);
   const ahtml = c.alts.map(a=>`<div class="altrow"><div><div class="altname">${a.l}</div><div class="altnote">${a.n}</div></div><div class="altrate">${a.r}</div></div>`).join('');
@@ -795,6 +807,7 @@ function renderSpendResult(id, amt){
       ${c.cav?`<div class="rcaveat">⚡<span>${c.cav}</span></div>`:''}
     </div></div>
     ${ahtml?`<div class="alts-hd">Alternatives</div>${ahtml}`:''}
+    ${c.brands?swTable():''}
     <div class="amt-row" style="margin-top:12px">
       <span class="amt-label">₹ Amount</span>
       <input class="amt-input" type="number" id="amtinp" placeholder="Enter spend amount…" value="${amt||''}" oninput="onAmt('${id}',this.value)">
@@ -2109,7 +2122,7 @@ const ic=(n,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stro
 function hydrateIcons(root=document){ root.querySelectorAll('[data-ic]').forEach(el=>{ if(!el.dataset.done){ el.insertAdjacentHTML('afterbegin',ic(el.dataset.ic)); el.dataset.done=1; } }); }
 (function maskVars(){ const u=n=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>${ICONS[n]}</svg>`)}")`;
   const r=document.documentElement.style; r.setProperty('--ic-mail',u('mail')); r.setProperty('--ic-key',u('key')); r.setProperty('--ic-reset',u('reset')); })();
-const CAT_IC={ph:'bed',pf:'plane',ai:'flag',af:'takeoff',gf:'globe',gg:'ticket',kl:'compass',hd:'bell',vc:'gift',ut:'bolt',fu:'fuel',is:'bag',dn:'fork',atm:'cash'};
+const CAT_IC={ph:'bed',pf:'plane',ai:'flag',af:'takeoff',gf:'globe',gg:'ticket',kl:'compass',hd:'bell',vc:'gift',sw:'bag',ut:'bolt',fu:'fuel',is:'bag',dn:'fork',atm:'cash'};
 
 // strip emoji from rendered text: icons carry meaning, data strings stay untouched
 const EMO=/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{FE0F}\u{200D}\u{20E3}]/gu;
@@ -2352,6 +2365,7 @@ const CAT_KW=[
   ['hd',/hotel direct|direct hotel|hotel booking|marriott\.com|hotel bill|taj|stay|marriott|bonvoy|hotel spend|pay(ing)? (at|for) (a )?hotel/],
   ['gg',/getyourguide|gyg/],
   ['kl',/klook|tour|activit|attraction|4722/],
+  ['sw',/flipkart|myntra|nykaa|swiggy|zomato|blinkit|bigbasket|croma|tata cliq|online brand/],
   ['vc',/voucher|gyftr|amazon|shopwise|gift card/],
   ['ut',/utilit|electric|bill|insurance|broadband|mobile recharge|rent/],
   ['fu',/fuel|petrol|diesel/],
