@@ -767,7 +767,7 @@ function daysLeft(deadline) {
 
 // ══════════════════════════════════════════════════════════
 // CATEGORY DATA  (anchors: Accor ₹2.1 · KrisFlyer ₹1.6 · HDFC RP ₹1 · MR ₹0.7 · Bonvoy ₹0.8)
-// Forex: Premier 1.167% · DCB 2.36% less 1% Valueback · Atlas/TravelOne/Amex 4.13%
+// Forex: Premier 1.167% · DCB 2.36% less 1% Valueback · TravelOne/Amex 4.13%
 // ══════════════════════════════════════════════════════════
 
 // ══════════════════════════════════════════════════════════
@@ -840,7 +840,6 @@ function renderDyn(catId, amt){
     } else {
       rows=[
         { card:'HSBC Premier', rate:6.3, note:'3 pts/₹100 → Accor 1:1 · uncapped', cls:'md', ptsRate:3, ptsProg:'HSBC pts' },
-        { card:'Axis Atlas', rate:6.4, note:'2 EM/₹100 → KrisFlyer 1:2 · burns Group A 30k/yr', cls:'md', ptsRate:2, ptsProg:'EDGE Miles' },
         dcbRow, mrccRow ];
     }
   } else if(Array.isArray(cat.dynCards)){
@@ -1268,24 +1267,20 @@ function buildOpt(){
   </div>
   <div class="stitle" style="margin-top:4px">Active Caps</div>
   ${cap('HSBC Hopper accelerated','Premier + TravelOne, hotels + flights','18k/mo','linear-gradient(90deg,var(--accent),var(--purple))')}
-  ${cap('Axis Atlas – Group A','KrisFlyer, JAL, Air India, Flying Blue, Qantas… resets 1 Jan','30k EM/yr','linear-gradient(90deg,var(--gold),var(--amber))')}
-  ${cap('Axis Atlas – Group B','Hilton, IHG, AirAsia… · Miles & More has own 2L miles cap','1.2L EM/yr','linear-gradient(90deg,#6D28D9,var(--purple))')}
   ${cap('DCB SmartBuy accelerated','Hotels + flights + vouchers (voucher sub-cap 3k)','10k RP/mo','linear-gradient(90deg,#6D28D9,var(--purple))')}
   ${cap('Amex Plat Charge fuel','≈₹1L fuel spend','5k MR/mo','linear-gradient(90deg,#1D4ED8,var(--purple))')}
   <div class="stitle" style="margin-top:14px">Transfer Chains</div>
   ${chain('🎯 DCB → Finnair → BA → Qatar Avios','HDFC RP → Finnair 1:1 → BA 1:1 → Qatar 1:1','2× the Avios of DCB → Qatar direct (2:1), same day','One-time Avios account links needed.')}
-  ${chain('✈️ HSBC → Qatar / KrisFlyer','HSBC pts → Qatar 1:1 or KrisFlyer 1:1 · ~1 day','Cleanest Avios top-up; keeps Atlas Group A free','')}
+  ${chain('✈️ HSBC → Qatar / KrisFlyer','HSBC pts → Qatar 1:1 or KrisFlyer 1:1 · ~1 day','Cleanest Avios top-up; no cap, ~1 day','')}
   ${chain('🌏 DCB → KrisFlyer 1:1','HDFC RP → KrisFlyer 1:1','Doubles the value of every RP at ₹1.6/mile','TAT 2–3 days — not for same-day award holds.')}
   ${chain('🏨 Amex MR → Hilton 1:1.5','MR → Hilton (since 18 Aug 2026)','Hilton now gives more raw points per MR than Marriott','Hilton at ~₹0.4/pt ≈ ₹0.6/MR — only for specific redemptions.')}
-  ${chain('☠️ Atlas → ITC → Marriott','Club ITC removed Sep 2026 · Marriott removed Apr 2026','Dead chain','')}
   <div class="stitle" style="margin-top:14px">On The Horizon</div>
   <div class="gcard" style="padding:13px 15px">
-    ${hz('var(--red)',`<strong>Axis Group A resets.</strong> Use remaining 30k EM (KrisFlyer/JAL/Flying Blue/Air India 1:2) before reset.`,`31 Dec 2026 · ${daysLeft('2026-12-31')} days`)}
     ${hz('var(--red)',`<strong>DCB quarterly milestone.</strong> ${lakhs(msRemaining(MS_DEFS[0]))} left for 10k RP.`,`${QTR.end} · ${daysLeft(QTR.end)} days`)}
-    ${hz('var(--gold)',`<strong>Amex Reward Xcelerator ends.</strong> Air India 10X on Plat Charge — verify before using.`,'31 Jan 2027')}
+    ${hz('var(--gold)',`<strong>Amex Reward Xcelerator ends.</strong> Air India 10X on Plat Charge — Air India's page says 31 Jul 2027; Amex can end it early.`,'31 Jul 2027')}
     ${hz('var(--amber)',`<strong>Amex Plat Travel lounge rule.</strong> Needs ₹1L spend per quarter to unlock next quarter's 2 visits.`,'Quarterly from 1 Oct 2026')}
     ${hz('var(--accent)',`<strong>TravelOne renewal decision</strong> recorded as pending. Confirm points merge with RM before any closure.`,'')}
-    ${hz('var(--muted)',`<strong>Watch:</strong> Axis IndiGo BluChip intro ratio (1:2) can be pulled without notice; Amex Hilton/Virgin uplift not confirmed as permanent.`,'')}
+    ${hz('var(--muted)',`<strong>Watch:</strong> Amex Hilton/Virgin uplift is not confirmed as permanent; HDFC Marriott Bonvoy earn may have moved from ₹150 to ₹200 per cycle.`,'')}
   </div>`;
 }
 
@@ -1585,7 +1580,7 @@ async function _handleGToken(resp){
 // Incremental: only unseen message IDs are fetched. Parsed txns are stored locally
 // with their message IDs, so re-scans never double count. Milestones are RECOMPUTED
 // from stored txns on apply (not added to), so applying twice is safe.
-const GM_Q_BASE='from:(axis.bank.in OR hsbc.bank.in OR hdfcbank.bank.in OR americanexpress.com) (subject:"spent on credit card" OR subject:"Transaction alert on Axis Bank Credit Card" OR subject:"Credit Card Transaction Alert" OR subject:"A payment was made using your Credit Card" OR subject:charged OR subject:"card transaction")';
+const GM_Q_BASE='from:(hsbc.bank.in OR hdfcbank.bank.in OR americanexpress.com) (subject:"spent on credit card" OR subject:"Credit Card Transaction Alert" OR subject:"A payment was made using your Credit Card" OR subject:charged OR subject:"card transaction")';
 // First scan reaches back a full card year so annual milestones/waivers are complete; later scans are incremental (seen-set dedupes), so a short window is enough
 const GM_FIRST_DAYS=400, GM_INCR_DAYS=120, GM_BF_KEY='ciq_gmail_backfill_v1', GM_LAST_KEY='ciq_gmail_last';
 // Window: one-time wide backfill (flag set only after a scan completes), then "since last scan minus 7 days" (falls back to 120d)
@@ -1596,8 +1591,8 @@ function _gmWindow(){
 }
 function _gmScanDone(){ try{ localStorage.setItem(GM_BF_KEY,'1'); localStorage.setItem(GM_LAST_KEY,String(Date.now())); }catch(e){} }
 const GM_SEEN_KEY='ciq_gmail_seen', GM_TXN_KEY='ciq_gmail_txns', GM_TXN_CAP=3000, GM_SEEN_CAP=8000;
-const GM_CARD={dcb:'DCB Metal',mrcc:'Amex MRCC',pt:'Amex Plat Travel',pc:'Amex Plat Charge',amex:'Amex',hsbc:'HSBC',axis:'Axis Atlas',hdfc:'HDFC (other)',other:'Card'};
-const GM_LAST4={'5631':'axis','9440':'hsbc','2523':'dcb'};
+const GM_CARD={dcb:'DCB Metal',mrcc:'Amex MRCC',pt:'Amex Plat Travel',pc:'Amex Plat Charge',amex:'Amex',hsbc:'HSBC',hdfc:'HDFC (other)',other:'Card'};
+const GM_LAST4={'9440':'hsbc','2523':'dcb'};
 function _gmCardMap(){ let u={}; try{u=JSON.parse(localStorage.getItem('ciq_gmail_cards')||'{}')}catch(e){} return Object.assign({},GM_LAST4,u); }
 function _gmLoad(){ try{ return JSON.parse(localStorage.getItem(GM_TXN_KEY)||'[]').map(t=>({...t,date:new Date(t.date)})); }catch(e){ return []; } }
 function _gmSave(list){ try{ localStorage.setItem(GM_TXN_KEY,JSON.stringify(list.slice(-GM_TXN_CAP).map(t=>({...t,date:t.date.toISOString()})))); }catch(e){} }
@@ -1611,15 +1606,14 @@ function _gmInPeriod(def,d){
   const e=new Date(end+'T23:59:59'), start=def.since?new Date(def.since):new Date(e.getFullYear()-1,e.getMonth(),e.getDate()+1);
   return d>=start && d<=e;
 }
-const GM_ASSIGN=['dcb','axis','hsbc','mrcc','pt','pc'];
+const GM_ASSIGN=['dcb','hsbc','mrcc','pt','pc'];
 function _gmTargets(t){
   if(t.cardKey==='dcb') return ['dcb_q','dcb_yr'];
   if(t.cardKey==='pt') return ['amex_pt2','amex_pt3'];
   if(t.cardKey==='mrcc') return ['mrcc_20k','mrcc_mo'];
-  if(t.cardKey==='axis') return ['aa_3l','aa_75l','aa_15l'];   // Atlas: all spend counted; bank exclusions (fuel, rent, wallets…) not modelled, so totals can run slightly high
   return [];
 }
-const GM_TRACKED=new Set(['dcb','pt','mrcc','axis'].flatMap(k=>_gmTargets({cardKey:k})));
+const GM_TRACKED=new Set(['dcb','pt','mrcc'].flatMap(k=>_gmTargets({cardKey:k})));
 async function _gmApi(path,token){
   for(let a=0;a<4;a++){
     const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{headers:{Authorization:`Bearer ${token}`}});
@@ -1688,14 +1682,7 @@ function _parseMsg(m){
   if(/\botp\b/i.test(subj)) return null;
   let bank='', amount=0, cur='INR', merchant='', last4='';
   let mm;
-  if(/axis\.bank\.in|axisbank/.test(from)){
-    bank='axis';
-    if(!/credit card/i.test(head)) return null;           // skips "Debit transaction alert for Axis Bank A/c"
-    mm=core.match(/Transaction amount(?: \(INR\))?:?\s*([A-Z]{3})\s*([\d,]+(?:\.\d+)?)/i);
-    if(!mm) return null; cur=mm[1].toUpperCase(); amount=_gmNum(mm[2]);
-    merchant=((core.match(/Merchant name:?\s*(.+?)\s+Axis Bank Credit Card/i)||[])[1]||'').trim();
-    last4=(core.match(/Credit Card No\.?:?\s*XX(\d{4})/i)||[])[1]||'';
-  } else if(/hsbc/.test(from)){
+  if(/hsbc/.test(from)){
     bank='hsbc';
     mm=core.match(/Credit Card xx(\d{4}) was used for a transaction of ([A-Z]{3}) ([\d,]+(?:\.\d+)?) at (.+?) on \d{1,2}\/\d{1,2}\/\d{2,4}/i);
     if(!mm) return null; last4=mm[1]; cur=mm[2].toUpperCase(); amount=_gmNum(mm[3]); merchant=mm[4].trim();
@@ -1815,19 +1802,10 @@ const TX_NODE_NOTE = {
   BA:'Avios moves 1:1 between BA, Qatar, Iberia and Finnair once accounts are linked.',
   QR:'Avios pool with BA/Iberia/Finnair. Accor top-ups also possible (Accor → Qatar 2,000:1,500).',
   EK:'Amex India → Emirates suspended since May 2025. Reachable only via Accor (2:1) or Marriott (3:1).',
-  IGO:'Axis intro ratio 1:2 (standard 2:1) can be withdrawn without notice.',
-  ITC:'Removed from Axis in Sep 2026; still listed for HDFC at 2:1.',
+  ITC:'Club ITC is still listed for HDFC at 2:1.',
 };
 const _E=[];
 function _e(f,t,r,m={}){ _E.push({f,t,r,...m}); }
-// Axis Atlas — Group A (30k EM/yr)
-['AI','FB','QF','SQ','UA','AC','TK','TG','JL','EY','ET','WY'].forEach(p=>_e('AX',p,2,{g:'A'}));
-[['ACC','Back Sep 2026 at 2:1 (was 1:2)'],['CX','Added Sep 2026'],['BA',''],['AY',''],['QR','Returned Jul 2026 at 2:1'],['VN','']].forEach(([p,n])=>_e('AX',p,0.5,{g:'A',st:'cut',note:n}));
-// Axis Atlas — Group B (1.2L EM/yr)
-[['HH','Added Sep 2026'],['IHG',''],['PC','Added Sep 2026'],['AK',''],['SG','']].forEach(([p,n])=>_e('AX',p,2,{g:'B',note:n}));
-_e('AX','LH',1,{g:'B',note:'Added Sep 2026 · own cap 2,00,000 miles/yr'});
-_e('AX','OR',1,{g:'B'}); _e('AX','RD',1,{g:'B'});
-_e('AX','IGO',0.5,{g:'B',st:'intro',note:'Standard 2:1 · intro 1:2 may be withdrawn'});
 // HDFC DCB Metal (PointsMath, 15 Aug 2026 + your SmartBuy check)
 ['AK','AY','FB','VN','SG','IHG','RD','WY'].forEach(p=>_e('HD',p,1,{tat:'instant'}));
 _e('HD','SQ',1,{tat:'2–3 days'});
@@ -1945,7 +1923,7 @@ function buildRoutes(){
   </div>
   <div class="rt-search-row"><input class="rt-search" id="rt-q" list="rt-dl" placeholder="Find a program… e.g. Qatar" onchange="rtFind(this.value)"><datalist id="rt-dl">${opts}</datalist><button class="rt-reset" onclick="rtReset()">⟲</button></div>
   <div id="rt-wrap"><svg id="rt-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"><g id="rt-vp"><g id="rt-edges"></g><g id="rt-lbls"></g><g id="rt-nodes"></g></g></svg>
-    <div class="rt-legend"><span><i style="background:#8E3B5E"></i>Axis</span><span><i style="background:#2F5D9E"></i>HDFC</span><span><i style="background:#C2463C"></i>HSBC</span><span><i style="background:#2E7D6B"></i>Amex</span><span><i class="dash"></i>hop</span></div>
+    <div class="rt-legend"><span><i style="background:#2F5D9E"></i>HDFC</span><span><i style="background:#C2463C"></i>HSBC</span><span><i style="background:#2E7D6B"></i>Amex</span><span><i class="dash"></i>hop</span></div>
     <div class="rt-hint">Pinch / drag · tap a node</div>
   </div>
   <div id="rt-panel"></div>`;
@@ -2016,7 +1994,7 @@ function rtPathHtml(p){
   return h;
 }
 function rtNotes(p){
-  const n=[]; p.edges.forEach(e=>{ if(e.g==='A') n.push('Group A cap'); if(e.g==='B'&&e.t!=='LH') n.push('Group B cap'); if(e.tat) n.push(e.tat); if(e.note) n.push(e.note); if(e.st==='cut') n.push('reduced ratio'); });
+  const n=[]; p.edges.forEach(e=>{ if(e.tat) n.push(e.tat); if(e.note) n.push(e.note); if(e.st==='cut') n.push('reduced ratio'); });
   return [...new Set(n)].join(' · ');
 }
 function rtPanel(){
@@ -2209,12 +2187,12 @@ function buildHome(){
   const greetW=hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const dateS=now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
   const d=MS_DEFS[0], e=msEffRate(d), pctDone=Math.min(1,MS[d.id]/d.threshold), C=2*Math.PI*40;
-  const gA=daysLeft('2026-12-31');
+  const gA=daysLeft('2027-07-31');
   const quick=CATS.filter(c=>c.rv>0).sort((a,b)=>b.rv-a.rv).slice(0,5);
   const qk=c=>`<button class="qk" onclick="openCat('${c.id}')"><span class="qi">${ic(CAT_IC[c.id]||'card')}</span><span><span class="qn">${c.n}</span><span class="qc">${c.best}</span></span><span class="qr">${c.rv}%</span></button>`;
   const top=RETURNS.slice(0,4), maxv=parseFloat(top[0].v);
   const bars=top.map(r=>`<div class="bar-row"><span class="bn">${r.s} · <span style="color:var(--muted)">${r.c}</span></span><span class="bv">${r.v}</span><span class="bt"><i data-w="${(parseFloat(r.v)/maxv).toFixed(3)}"></i></span></div>`).join('');
-  const exits=TX_CUR.map(c=>{ const b=txBestByDest(c.id,{hops:true})[0]; if(!b) return ''; return `<div class="exit"><i style="background:${c.color}"></i><span><span class="en">${({AX:'Axis',HD:'HDFC',HS:'HSBC',AM:'Amex'})[c.id]||c.short} → ${TX_NAME(b.to)}</span><br><span class="ep">${b.edges.map(x=>ratioLbl(x)+' '+TX_NAME(x.t)).join(' · ')}</span></span><b>₹${b.value.toFixed(2)}</b></div>`; }).join('');
+  const exits=TX_CUR.map(c=>{ const b=txBestByDest(c.id,{hops:true})[0]; if(!b) return ''; return `<div class="exit"><i style="background:${c.color}"></i><span><span class="en">${({HD:'HDFC',HS:'HSBC',AM:'Amex'})[c.id]||c.short} → ${TX_NAME(b.to)}</span><br><span class="ep">${b.edges.map(x=>ratioLbl(x)+' '+TX_NAME(x.t)).join(' · ')}</span></span><b>₹${b.value.toFixed(2)}</b></div>`; }).join('');
   const wallet=CARDS.map((c,i)=>`<button class="wcard" style="background:${c.grad};--i:${i}" onclick="go('cards');setTimeout(()=>{const r=document.getElementById('cd-${c.id}');if(r&&!r.classList.contains('op'))togcard('${c.id}');r&&r.parentElement.scrollIntoView({behavior:'smooth',block:'center'})},380)"><span class="chipx"></span><span><span class="wn">${c.name}</span><br><span class="wl">${c.iss.split('·')[0].trim()}</span></span></button>`).join('');
   const news=NEWS.slice(0,3).map(n=>`<button class="newsi" onclick="go('news')"><span class="nt">${n.title}</span>${ic('chev','ic ic-sm')}<span class="nm">${n.src} · ${n.date}</span></button>`).join('');
   el.innerHTML=`
@@ -2231,8 +2209,8 @@ function buildHome(){
       <div><div class="tile-lbl">DCB quarter</div><div class="tile-big" style="font-size:26px">${e.done?'Done':e.rate.toFixed(1)+'<small>% eff.</small>'}</div><div class="tile-sub">${lakhs(MS[d.id])} of ${lakhs(d.threshold)} · ${daysLeft(msDeadline(d))} days left</div></div>
     </button>
     <button class="tile t-2" onclick="go('optimize')">
-      <div class="tile-lbl">${ic('clock','ic ic-sm')}Group A</div>
-      <div class="count" data-count="${gA}">0</div><div class="tile-sub">days to Axis reset</div>
+      <div class="tile-lbl">${ic('clock','ic ic-sm')}Xcelerator</div>
+      <div class="count" data-count="${gA}">0</div><div class="tile-sub">days to Air India 10X end</div>
     </button>
   </div>
 
@@ -2321,7 +2299,7 @@ function buildChat(){
 function clearChat(){ chatHistory=[]; saveChat(); document.getElementById('cl').innerHTML=''; greet(); }
 function greet(){
   const d=MS_DEFS[0];
-  botmsg(answerHtml({md:`Hi Romil. DCB quarter is at **${lakhs(MS[d.id])}** of ₹4L (${msEffRate(d).rate.toFixed(1)}% effective). Axis Group A resets in **${daysLeft('2026-12-31')} days**.\n\nAsk which card to use, how to reach a programme, or where a milestone stands. Answers come from your CardIQ data, checked ${DATA_ASOF}.`}),false,true);
+  botmsg(answerHtml({md:`Hi Romil. DCB quarter is at **${lakhs(MS[d.id])}** of ₹4L (${msEffRate(d).rate.toFixed(1)}% effective). Amex Air India 10X ends in **${daysLeft('2027-07-31')} days**.\n\nAsk which card to use, how to reach a programme, or where a milestone stands. Answers come from your CardIQ data, checked ${DATA_ASOF}.`}),false,true);
 }
 function chipq(t){ document.getElementById('ci').value=t; send(); }
 function botmsg(html,typing=false,noScroll=false){
@@ -2359,7 +2337,7 @@ const CAT_KW=[
   ['pf',/portal flight|hopper flight|smartbuy flight|flight.*(portal|hopper|smartbuy)|book (a )?flight/],
   ['ai',/air ?india.*(book|ticket|direct|pay|fare|card)|(book|ticket|pay|card).*air ?india|airindia\.com/],
   ['af',/airline|direct flight|flight direct|indigo ticket|vistara|emirates ticket/],
-  ['hd',/hotel direct|direct hotel|hotel booking|marriott\.com|hotel bill|taj|stay/],
+  ['hd',/hotel direct|direct hotel|hotel booking|marriott\.com|hotel bill|taj|stay|marriott|bonvoy|hotel spend|pay(ing)? (at|for) (a )?hotel/],
   ['gg',/getyourguide|gyg/],
   ['kl',/klook|tour|activit|attraction|4722/],
   ['vc',/voucher|gyftr|amazon|shopwise|gift card/],
@@ -2370,14 +2348,14 @@ const CAT_KW=[
   ['gf',/forex|foreign|international|abroad|usd|sgd|eur|gbp|aed|thb|overseas spend|currency/],
   ['is',/shopping|flipkart|myntra|grocer|online|general spend|everyday|inr spend/],
 ];
-const CARD_KW=[['pr',/premier/],['to',/travel ?one/],['aa',/atlas/],['dc',/dcb|diners|black metal/],['ap',/plat(inum)? charge|charge card/],['pt',/plat(inum)? travel/],['mr',/mrcc|membership rewards/]];
+const CARD_KW=[['pr',/premier/],['to',/travel ?one/],['dc',/dcb|diners|black metal/],['ap',/plat(inum)? charge|charge card/],['pt',/plat(inum)? travel/],['mr',/mrcc|membership rewards/]];
 function numIn(q){ const m=q.match(/(\d+(?:\.\d+)?)\s*(k|l|lakh|lac)?\b/); if(!m) return null; let n=parseFloat(m[1]); const u=m[2]; if(u==='k') n*=1e3; if(u&&u.startsWith('l')) n*=1e5; return n; }
 function findProg(q){
-  const syn={avios:'QR',qatar:'QR',krisflyer:'SQ',singapore:'SQ','flying blue':'AF',bonvoy:'MAR',marriott:'MAR',accor:'ACC',hilton:'HH',ihg:'IHG',aeroplan:'AC',united:'UA',turkish:'TK',etihad:'EY',jal:'JL','asia miles':'CX',cathay:'CX','british airways':'BA',finnair:'AY','air india':'AI',maharaja:'AI',virgin:'VS',wyndham:'WY',qantas:'QF',thai:'TG'};
+  const syn={avios:'QR',qatar:'QR',krisflyer:'SQ',singapore:'SQ','flying blue':'FB',bonvoy:'MAR',marriott:'MAR',accor:'ACC',hilton:'HH',ihg:'IHG',aeroplan:'AC',united:'UA',turkish:'TK',etihad:'EY',jal:'JL','asia miles':'CX',cathay:'CX','british airways':'BA',finnair:'AY','air india':'AI',maharaja:'AI',virgin:'VS',wyndham:'WY',qantas:'QF',thai:'TG'};
   for(const [k,id] of Object.entries(syn)) if(q.includes(k)){ const p=TX_PROG.find(x=>x.id===id); if(p) return p; }
   return TX_PROG.find(p=>q.includes(p.name.toLowerCase())||q.includes(p.short.toLowerCase()));
 }
-function findCur(q){ return TX_CUR.find(c=>q.includes(c.short.toLowerCase())||(c.id==='AM'&&/amex|\bmr\b/.test(q))||(c.id==='HD'&&/hdfc|dcb/.test(q))||(c.id==='AX'&&/axis|atlas|edge/.test(q))||(c.id==='HS'&&/hsbc|premier|travel ?one/.test(q))); }
+function findCur(q){ return TX_CUR.find(c=>q.includes(c.short.toLowerCase())||(c.id==='AM'&&/amex|\bmr\b/.test(q))||(c.id==='HD'&&/hdfc|dcb/.test(q))||(c.id==='HS'&&/hsbc|premier|travel ?one/.test(q))); }
 const goBtn=(l,s)=>({l,fn:`toggleChat();go('${s}')`});
 function reply(raw){
   const q=raw.toLowerCase(), n=numIn(q);
@@ -2394,7 +2372,7 @@ function reply(raw){
   }
   // 2 · caps
   if(/\bcaps?\b|limit|maxed|ceiling/.test(q)){
-    return {md:`**Active caps**\n- HSBC Hopper: **18,000 pts/month**, shared Premier + TravelOne, hotels + flights\n- Axis Atlas Group A: **30,000 EM/yr**, resets 1 Jan (${daysLeft('2026-12-31')} days)\n- Axis Atlas Group B: **1.2L EM/yr** (Miles & More has its own 2L)\n- DCB SmartBuy: **10,000 RP/month**, voucher sub-cap 3,000\n- Amex Plat Charge fuel: **5,000 MR/month**`, act:[goBtn('Open Strategy','optimize')]};
+    return {md:`**Active caps**\n- HSBC Hopper: **18,000 pts/month**, shared Premier + TravelOne, hotels + flights\n- DCB SmartBuy: **10,000 RP/month**, voucher sub-cap 3,000\n- Amex Plat Charge fuel: **5,000 MR/month**`, act:[goBtn('Open Strategy','optimize')]};
   }
   // 3 · news
   if(/news|devalu|changed|latest|update|what.?s new/.test(q)){
@@ -2402,7 +2380,7 @@ function reply(raw){
   }
   // 4 · routes to a programme (optionally with target amount / source)
   const prog=findProg(q);
-  const routeIntent=/route|transfer|get to|reach|path|move|convert|points to|miles to|how many|avios|from (hdfc|axis|hsbc|amex)/.test(q) || (prog && !wantsCard);
+  const routeIntent=/route|transfer|get to|reach|path|move|convert|points to|miles to|how many|avios|from (hdfc|hsbc|amex)/.test(q) || (prog && !wantsCard);
   if(prog && routeIntent){
     const cur=findCur(q.replace(prog.name.toLowerCase(),''));
     let r=[]; (cur?[cur]:TX_CUR).forEach(c=>txPaths(c.id).filter(p=>p.to===prog.id).forEach(p=>r.push(p)));
@@ -2410,10 +2388,10 @@ function reply(raw){
     if(!r.length) return {md:`No route to **${prog.name}**${cur?' from '+cur.name:''} in your stack.`, act:[goBtn('Open Routes','routes')]};
     const tgt=n&&n>=1000?n:null;
     const rows=r.map(p=>`| ${TX_NAME(p.from)} → ${p.edges.map(e=>`${ratioLbl(e)} ${TX_NAME(e.t)}`).join(' → ')} | ₹${p.value.toFixed(2)} |${tgt?` ${Math.ceil(tgt/p.ratio).toLocaleString('en-IN')} |`:''}`).join('\n');
-    const notes=[...new Set(r.flatMap(p=>p.edges.map(e=>e.g==='A'?'Group A routes burn the 30k/yr Axis cap':e.tat?`${TX_NAME(e.t)} TAT ${e.tat}`:'').filter(Boolean)))].slice(0,3);
+    const notes=[...new Set(r.flatMap(p=>p.edges.map(e=>e.tat?`${TX_NAME(e.t)} TAT ${e.tat}`:'').filter(Boolean)))].slice(0,3);
     return {md:`**Best way to ${prog.name}${tgt?` (${tgt.toLocaleString('en-IN')})`:''}:** ${TX_NAME(r[0].from)} → ${r[0].edges.map(e=>TX_NAME(e.t)).join(' → ')}, worth ₹${r[0].value.toFixed(2)} per bank point.\n\n| Route | ₹/pt |${tgt?' Bank pts |':''}\n|---|---|${tgt?'---|':''}\n${rows}${notes.length?'\n\n'+notes.map(x=>'- '+x).join('\n'):''}`, act:[{l:'Show on map',fn:`toggleChat();go('routes');setTimeout(()=>rtSelect('${prog.id}'),420)`}]};
   }
-  // 5 · card question ("what does Atlas earn")
+  // 5 · card question ("what does Premier earn")
   const ck=CARD_KW.find(([,re])=>re.test(q));
   const card=ck&&CARDS.find(c=>c.id===ck[0]);
   // 6 · category routing
@@ -2429,10 +2407,9 @@ function reply(raw){
   if(card){
     return {md:`**${card.name}** · ${card.iss}\n\n| Spend | Earn |\n|---|---|\n${card.earn.map(e=>`| ${e.c} | ${e.r} ${e.u} |`).join('\n')}\n\n${strip(card.info).slice(0,420)}`, act:[goBtn('Open Cards','cards')]};
   }
-  if(/group a|30.?k/.test(q)) return {md:`**Axis Group A** (30,000 EM/yr, resets 1 Jan, ${daysLeft('2026-12-31')} days): KrisFlyer, JAL, Flying Blue, Air India, Aeroplan, United, Turkish at 1:2. Avoid Accor, BA, Qatar, Asia Miles and Finnair at 2:1.`, act:[goBtn('Open Routes','routes')]};
   if(prog) return reply('route to '+prog.name);
   // fallback
-  return {md:`Not sure what you meant. Here is the routing cheat sheet:\n- Portal hotels → **Premier Hopper** (75.6%)\n- Portal flights → **Premier Hopper** (37.8%)\n- Air India → **Plat Charge Xcelerator** (17.5%)\n- Direct airline / hotel → **Atlas** (16%)\n- Vouchers → **DCB GYFTR** (~10%)\n- General INR → **Premier** 6.3% or DCB with milestone\n- Forex → **Premier** (~5.1%)\n- Overseas ATM → **IDFC WOW**\n\nTry "which card for Klook", "route to Qatar", or "milestone status".`, act:[goBtn('Browse categories','spend')]};
+  return {md:`Not sure what you meant. Here is the routing cheat sheet:\n- Portal hotels → **Premier Hopper** (75.6%)\n- Portal flights → **Premier Hopper** (37.8%)\n- Air India → **Plat Charge Xcelerator** (17.5%)\n- Direct airline (INR) → **TravelOne** (8.4%) · abroad → **Premier** (~5.1%)\n- Direct hotel → **Premier** (6.3%)\n- Vouchers → **DCB GYFTR** (~10%)\n- General INR → **Premier** 6.3% or DCB with milestone\n- Forex → **Premier** (~5.1%)\n- Overseas ATM → **IDFC WOW**\n\nTry "which card for Klook", "route to Qatar", or "milestone status".`, act:[goBtn('Browse categories','spend')]};
 }
 
 // ══════════════════════════════════════════════════════════
