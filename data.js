@@ -253,7 +253,34 @@ const RETURNS=[
 // ── NEWS ──
 const NEWS = [
   {
-    id:'amex_rerate', hot:true,
+    id:'amex_ai_transfer', hot:true,
+    title:'Amex MR now transfers to Air India Maharaja Club',
+    summary:'Since 8 Dec 2026 Membership Rewards convert to Maharaja Points at 5:2 on the Platinum Card and Centurion, and 3:1 on Platinum Reserve, Platinum Travel, Gold, MRCC and SmartEarn. Minimum 900 points; usually instant, up to 7 days.',
+    src:'Card Advisor', srcCls:'src-cm',
+    url:'https://cardadvisor.in/press/credit-card-changes-2026-w50',
+    date:'Dec 2026', tags:['Airlines','Strategy'],
+    impact:'🟡 Medium — about ₹0.40 per MR at ₹1 per Maharaja point, below the ₹0.7 anchor, so Marriott or Virgin still win. It does open a route to Air India. Confirm the Platinum Charge ratio in the Amex app.',
+  },
+  {
+    id:'amex_percard', hot:false,
+    title:'Amex MR balances now held per card',
+    summary:'From 15 Nov 2026 Amex India keeps the Membership Rewards balance at individual card level, and redemptions draw only on that card. Press reports of a 9 Nov deduction on cancelled cards were reportedly reversed; Amex has not confirmed.',
+    src:'PickMyCard', srcCls:'src-cm',
+    url:'https://www.pickmycard.in/blog/pickmycard-news-roundup-november-2026',
+    date:'Nov 2026', tags:['Strategy'],
+    impact:'🟡 Medium — MRCC and Platinum Charge points no longer pool. Decide which card holds each transfer, and move points before closing any Amex card.',
+  },
+  {
+    id:'atlas_deval27', hot:false,
+    title:'Axis Atlas: transfer ratios cut 1 Jan, fee doubles 1 Jul',
+    summary:'From 1 Jan 2027 Group A goes to 2 EDGE Miles per partner mile and Group B to 1:1. The annual fee rises from ₹5,000 to ₹10,000 from 1 Jul 2027. Transfers made by 31 Dec 2026 use the old ratio.',
+    src:'Live From A Lounge', srcCls:'src-lfal',
+    url:'https://livefromalounge.com/axis-bank-atlas-devalued-miles-transfer-ratios-slashed-and-annual-fee-doubles-to-%e2%82%b910000-from-july-2027/',
+    date:'Dec 2026', tags:['Devaluation','Airlines'],
+    impact:'🔴 High — Atlas is out of CardIQ routing. Any EDGE Miles left must move by 31 Dec to get the old ratio.',
+  },
+  {
+    id:'amex_rerate', hot:false,
     title:'Amex India: Hilton 1:1.5, Virgin 5:4',
     summary:'From 18 Aug 2026 MR → Hilton went from 1:0.9 to 1:1.5 and MR → Virgin Points from 2:1 to 5:4. Not announced; may or may not be permanent.',
     src:'Live From A Lounge', srcCls:'src-lfal',
@@ -323,8 +350,8 @@ const PROGRAMS = [
     nextTier:null,
     nextTierLabel:'Platinum is the highest tier',
     perks:['3 upgrade vouchers/yr','20kg extra baggage','Priority check-in & boarding','Star Alliance Gold benefits','Lounge access on AI flights'],
-    partners:'HSBC Premier/TravelOne 1:1 (5-day TAT), HDFC DCB 2:1 · no Amex route',
-    hotOffer:'💡 HSBC 1:1 is the only 1:1 route (5-day TAT). Amex Xcelerator earns 25 MR/₹100 on Air India bookings, but MR cannot transfer to Maharaja Club.',
+    partners:'HSBC Premier/TravelOne 1:1 (5-day TAT), HDFC DCB 2:1, Amex MR 5:2 (Platinum/Centurion) or 3:1 (other Amex cards) since 8 Dec 2026',
+    hotOffer:'💡 HSBC 1:1 is still the best route (5-day TAT). Amex MR now converts too, but only about ₹0.40 per MR.',
     lsKey:'loy_ai',
   },
   {
