@@ -1277,7 +1277,7 @@ function buildOpt(){
   <div class="stitle" style="margin-top:14px">On The Horizon</div>
   <div class="gcard" style="padding:13px 15px">
     ${hz('var(--red)',`<strong>DCB quarterly milestone.</strong> ${lakhs(msRemaining(MS_DEFS[0]))} left for 10k RP.`,`${QTR.end} · ${daysLeft(QTR.end)} days`)}
-    ${hz('var(--gold)',`<strong>Amex Reward Xcelerator ends.</strong> Air India 10X on Plat Charge — verify before using.`,'31 Jan 2027')}
+    ${hz('var(--gold)',`<strong>Amex Reward Xcelerator ends.</strong> Air India 10X on Plat Charge — Air India's page says 31 Jul 2027; Amex can end it early.`,'31 Jul 2027')}
     ${hz('var(--amber)',`<strong>Amex Plat Travel lounge rule.</strong> Needs ₹1L spend per quarter to unlock next quarter's 2 visits.`,'Quarterly from 1 Oct 2026')}
     ${hz('var(--accent)',`<strong>TravelOne renewal decision</strong> recorded as pending. Confirm points merge with RM before any closure.`,'')}
     ${hz('var(--muted)',`<strong>Watch:</strong> Amex Hilton/Virgin uplift is not confirmed as permanent; HDFC Marriott Bonvoy earn may have moved from ₹150 to ₹200 per cycle.`,'')}
@@ -2187,7 +2187,7 @@ function buildHome(){
   const greetW=hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const dateS=now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
   const d=MS_DEFS[0], e=msEffRate(d), pctDone=Math.min(1,MS[d.id]/d.threshold), C=2*Math.PI*40;
-  const gA=daysLeft('2027-01-31');
+  const gA=daysLeft('2027-07-31');
   const quick=CATS.filter(c=>c.rv>0).sort((a,b)=>b.rv-a.rv).slice(0,5);
   const qk=c=>`<button class="qk" onclick="openCat('${c.id}')"><span class="qi">${ic(CAT_IC[c.id]||'card')}</span><span><span class="qn">${c.n}</span><span class="qc">${c.best}</span></span><span class="qr">${c.rv}%</span></button>`;
   const top=RETURNS.slice(0,4), maxv=parseFloat(top[0].v);
@@ -2299,7 +2299,7 @@ function buildChat(){
 function clearChat(){ chatHistory=[]; saveChat(); document.getElementById('cl').innerHTML=''; greet(); }
 function greet(){
   const d=MS_DEFS[0];
-  botmsg(answerHtml({md:`Hi Romil. DCB quarter is at **${lakhs(MS[d.id])}** of ₹4L (${msEffRate(d).rate.toFixed(1)}% effective). Amex Air India 10X ends in **${daysLeft('2027-01-31')} days**.\n\nAsk which card to use, how to reach a programme, or where a milestone stands. Answers come from your CardIQ data, checked ${DATA_ASOF}.`}),false,true);
+  botmsg(answerHtml({md:`Hi Romil. DCB quarter is at **${lakhs(MS[d.id])}** of ₹4L (${msEffRate(d).rate.toFixed(1)}% effective). Amex Air India 10X ends in **${daysLeft('2027-07-31')} days**.\n\nAsk which card to use, how to reach a programme, or where a milestone stands. Answers come from your CardIQ data, checked ${DATA_ASOF}.`}),false,true);
 }
 function chipq(t){ document.getElementById('ci').value=t; send(); }
 function botmsg(html,typing=false,noScroll=false){

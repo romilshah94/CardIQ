@@ -88,11 +88,11 @@ const CATS = [
   },
   { id:'ai', e:'🇮🇳', n:'Air India Direct', s:'airindia.com · INR', badge:'17.5%', bcls:'cbw', isForex:false,
     best:'Amex Plat Charge', bsub:'Reward Xcelerator 10X = 25 MR/₹100', rv:17.5, rc:'na',
-    why:'Air India via Reward Xcelerator earns 25 MR/₹100 × ₹0.7 = 17.5%. Nothing else in the wallet comes close. After 31 Jan 2027 it falls to TravelOne at 8.4% (INR-billed, airline MCC).',
-    cav:'Xcelerator listed to 31 Jan 2027 — confirm Air India 10X still applies to Plat Charge and that you are enrolled before a big booking.',
+    why:'Air India via Reward Xcelerator earns 25 MR/₹100 × ₹0.7 = 17.5%. Nothing else in the wallet comes close. After 31 Jul 2027 it falls to TravelOne at 8.4% (INR-billed, airline MCC).',
+    cav:'Air India\'s offer page lists 1 Aug 2026 – 31 Jul 2027 (Amex\'s Xcelerator terms say to 31 Jan 2028; some sites still show 31 Jan 2027). Amex can end it early — check before a big booking.',
     alts:[{l:'TravelOne (INR)',r:'8.4%',n:'4 pts/₹100 on airline MCC → Accor 1:1 · the fallback after Xcelerator ends'},{l:'Premier Hopper',r:'37.8%',n:'only if the Air India fare is bookable on Travel with Points · shared 18k cap'},{l:'HSBC Premier base',r:'6.3%',n:'3 pts → Accor 1:1'}],
     dynCards:[
-      {id:'amex_ai',card:'Amex Plat Charge Xcelerator',rate:17.5,note:'25 MR/₹100 × ₹0.7 · to 31 Jan 2027',cls:'hi',ptsRate:25,ptsProg:'MR'},
+      {id:'amex_ai',card:'Amex Plat Charge Xcelerator',rate:17.5,note:'25 MR/₹100 × ₹0.7 · to 31 Jul 2027',cls:'hi',ptsRate:25,ptsProg:'MR'},
       {id:'to_ai',card:'TravelOne (INR)',rate:8.4,note:'4 pts/₹100 airline MCC → Accor 1:1 · fallback after Xcelerator',cls:'md',ptsRate:4,ptsProg:'HSBC pts'},
       {id:'premier_ai',card:'HSBC Premier base',rate:6.3,note:'3 pts/₹100 → Accor 1:1',cls:'lo',ptsRate:3,ptsProg:'HSBC pts'},
     ]
@@ -221,7 +221,7 @@ const CARDS = [
     info:`Same 20 partners as Premier, mostly 1:1.<br><br>Forex offers expired (3.5% cashback ended 30 Jun; 0% promo ended 30 Sep). Standard 4.13%.<br><br>Best remaining niches: <strong>INR-billed airline MCC and Klook/MCC 4722</strong> (8.4%).<br><br><span class="iw">Points pool is separate from Premier</span> — confirm with RM whether they can merge before closing.`},
   { id:'ap', name:'Amex Platinum Charge', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#1F2937,#4B5563)',
     tags:[['Xcelerator AI 10X','to'],['ShopWise 5X','tb'],['Marriott 1:1','tg'],['Hilton 1:1.5','tg']],
-    earn:[{c:'Base',r:'1 MR',u:'/₹40'},{c:'International (3X)',r:'7.5 MR',u:'/₹100'},{c:'ShopWise (5X)',r:'12.5 MR',u:'/₹100'},{c:'Air India Xcelerator',r:'25 MR',u:'/₹100 to 31 Jan 27'},{c:'Fuel',r:'5 MR',u:'/₹100 · 5k MR/mo cap'}],
+    earn:[{c:'Base',r:'1 MR',u:'/₹40'},{c:'International (3X)',r:'7.5 MR',u:'/₹100'},{c:'ShopWise (5X)',r:'12.5 MR',u:'/₹100'},{c:'Air India Xcelerator',r:'25 MR',u:'/₹100 to 31 Jul 27'},{c:'Fuel',r:'5 MR',u:'/₹100 · 5k MR/mo cap'}],
     info:`<strong>MR transfer list (checked 18 Aug 2026)</strong><br>• Marriott 1:1 · Hilton 1:1.5 (up from 0.9) · Virgin 5:4 (up from 2:1)<br>• KrisFlyer, BA, Qatar, Asia Miles 2:1<br>• <span class="iw">Etihad dropped 1 Jul 2026</span> · Emirates suspended · no Accor route<br><br>Forex 3.5% + GST (4.13%). At ₹0.7/MR the forex earn is weak — Premier wins abroad.`},
   { id:'pt', name:'Amex Platinum Travel', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#78350F,#B45309)',
     tags:[['₹4L → 10k MR','tb'],['₹7L → ₹20k Taj','to'],['Lounge needs ₹1L/qtr','tr']],
