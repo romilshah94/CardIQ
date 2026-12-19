@@ -2429,7 +2429,7 @@ SCREENS.forEach(s=>document.getElementById('screen-'+s).addEventListener('scroll
   curScreen=first; document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='screen-'+first));
   try{ history.replaceState({s:first},'','#'+first); }catch(e){}
   go(first,null,{noHist:true,dir:'enter-u'}); requestAnimationFrame(()=>setNav(NAV_OF(first))); })();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})); }
 (function(){ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   let dismissed=false; try{ dismissed=localStorage.getItem('ciq_ioshint')==='1'; }catch(e){}
   if(ios&&!standalone&&!dismissed){ const d=document.createElement('div'); d.className='ios-hint';

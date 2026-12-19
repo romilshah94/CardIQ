@@ -1,5 +1,5 @@
 // CardIQ service worker — offline app shell, fresh HTML when online
-const VERSION = 'cardiq-v9-2026-12-19';
+const VERSION = 'cardiq-v10-2026-12-19';
 const SHELL = ['./', './index.html', './data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -19,12 +19,12 @@ self.addEventListener('fetch', e => {
   // HTML + data.js: network-first so updates land immediately, cache fallback offline
   const isData = url.origin === location.origin && url.pathname.endsWith('/data.js');
   if (isData) {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./data.js', copy)); return res; })
+    e.respondWith(fetch(req, {cache:'no-cache'}).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./data.js', copy)); return res; })
       .catch(() => caches.match('./data.js')));
     return;
   }
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
+    e.respondWith(fetch(req, {cache:'no-cache'}).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
       .catch(() => caches.match('./index.html')));
     return;
   }
