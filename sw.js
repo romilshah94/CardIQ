@@ -1,5 +1,5 @@
 // CardIQ service worker — offline app shell, fresh HTML when online
-const VERSION = 'cardiq-v11-2026-12-19';
+const VERSION = 'cardiq-v12-2026-12-19';
 const SHELL = ['./', './index.html', './data.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

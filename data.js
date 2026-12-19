@@ -33,20 +33,6 @@ const MS_DEFS = [
     baseRate:3.33, defaultSpend:0, color:'#6D28D9', annualOf:'dc',
   },
   {
-    id:'amex_pt2', card:'Amex Plat Travel', emoji:'🌟', grad:'linear-gradient(135deg,#78350F,#B45309)',
-    name:'₹4L Milestone', period:'Card year · ₹1.9L tier removed 10 Sep 2026', periodKey:'pt-y1', deadline:'2026-12-31',
-    type:'spend', threshold:400000,
-    rewardLabel:'10,000 MR', rewardValue:7000, rewardNote:'10k MR × ₹0.7',
-    baseRate:1.4, defaultSpend:0, color:'#D97706', approx:true, annualOf:'pt',
-  },
-  {
-    id:'amex_pt3', card:'Amex Plat Travel', emoji:'🌟', grad:'linear-gradient(135deg,#78350F,#B45309)',
-    name:'₹7L Milestone — Taj', period:'Card year · 22,500 MR swapped for Taj card', periodKey:'pt-y1', deadline:'2026-12-31',
-    type:'spend', threshold:700000,
-    rewardLabel:'₹20,000 Taj e-gift card', rewardValue:20000, rewardNote:'Counted at face value',
-    baseRate:1.4, defaultSpend:0, color:'#EF4444', approx:true, prevId:'amex_pt2', annualOf:'pt',
-  },
-  {
     id:'mrcc_mo', card:'Amex MRCC', emoji:'🎁', grad:'linear-gradient(135deg,#1E3A8A,#2563EB)',
     name:'4 txns ≥ ₹1,500', period:MON.label, periodKey:MON.key, deadline:MON.end,
     type:'transaction', threshold:4, txnMin:1500,
@@ -223,10 +209,6 @@ const CARDS = [
     tags:[['Xcelerator AI 10X','to'],['ShopWise 5X','tb'],['Marriott 1:1','tg'],['Hilton 1:1.5','tg']],
     earn:[{c:'Base',r:'1 MR',u:'/₹40'},{c:'International (3X)',r:'7.5 MR',u:'/₹100'},{c:'ShopWise (5X)',r:'12.5 MR',u:'/₹100'},{c:'Air India Xcelerator',r:'25 MR',u:'/₹100 to 31 Jul 27'},{c:'Fuel',r:'5 MR',u:'/₹100 · 5k MR/mo cap'}],
     info:`<strong>MR transfer list (checked 18 Aug 2026)</strong><br>• Marriott 1:1 · Hilton 1:1.5 (up from 0.9) · Virgin 5:4 (up from 2:1)<br>• KrisFlyer, BA, Qatar, Asia Miles 2:1<br>• <span class="iw">Etihad dropped 1 Jul 2026</span> · Emirates suspended · no Accor route<br><br>Forex 3.5% + GST (4.13%). At ₹0.7/MR the forex earn is weak — Premier wins abroad.`},
-  { id:'pt', name:'Amex Platinum Travel', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#78350F,#B45309)',
-    tags:[['₹4L → 10k MR','tb'],['₹7L → ₹20k Taj','to'],['Lounge needs ₹1L/qtr','tr']],
-    earn:[{c:'Base',r:'1 MR',u:'/₹50'}],
-    info:`<span class="iw">Devalued 10 Sep 2026:</span> ₹1.9L tier pays nothing · ₹4L = 10,000 MR · ₹7L = ₹20,000 Taj e-gift card (22,500 MR removed).<br><br>From 1 Oct 2026: 2 domestic lounge visits/quarter only after ₹1L spend in the previous quarter.<br><br>Track in 🎯 Miles.`},
   { id:'mr', name:'Amex MRCC', iss:'American Express', network:'amex', img:'', grad:'linear-gradient(135deg,#1E3A8A,#2563EB)',
     tags:[['2 bonuses / month','tg'],['Reward Multiplier closed','tr']],
     earn:[{c:'Base',r:'1 MR',u:'/₹50'},{c:'4 txns ≥ ₹1,500',r:'+1,000 MR',u:'/month'},{c:'₹20K monthly spend',r:'+1,000 MR',u:'/month (stacks)'}],
@@ -251,6 +233,12 @@ const RETURNS=[
 ];
 
 // ── NEWS ──
+// Time-bound earn offers. Each one joins the home "Next up" ranking alongside milestones and fee waivers.
+const OFFERS = [
+  { card:'Amex Platinum Charge', name:'Air India 10X (Xcelerator)', end:'2027-07-31',
+    what:'25 MR/₹100 on Air India · ~17.5%', go:'spend', cat:'ai' },
+];
+
 const NEWS = [
   {
     id:'amex_ai_transfer', hot:true,
@@ -460,7 +448,7 @@ const TX_CUR = [
     note:'No transfer cap noted · most partners instant · KrisFlyer 2–3 days · Air India a few hours' },
   { id:'HS', name:'HSBC Reward Points', short:'HSBC', cards:'Premier · TravelOne', color:'#C2463C', pos:[150,850],
     note:'No cap · TAT ~1 day (Air India/Hainan 5, JAL 10) · Premier and TravelOne pools are separate' },
-  { id:'AM', name:'Amex Membership Rewards', short:'AMEX', cards:'Plat Charge · Plat Travel · MRCC', color:'#2E7D6B', pos:[850,850],
+  { id:'AM', name:'Amex Membership Rewards', short:'AMEX', cards:'Plat Charge · MRCC', color:'#2E7D6B', pos:[850,850],
     note:'One MR pool across your 3 Amex cards · 3–5 working days · Etihad dropped 1 Jul 2026 · no Accor' },
 ];
 
@@ -516,9 +504,6 @@ const ANN_DEFS = [
   { id:'ap', card:'Amex Platinum Charge', emoji:'🔘', fee:66000, gst:0.18, waiverSpend:null, yearEnd:'2026-12-31', verified:false,
     note:'No spend-based waiver found; fee is charged at each renewal.',
     src:'Amex India key fact statement, third-party summaries' },
-  { id:'pt', card:'Amex Platinum Travel', emoji:'🌟', fee:5000, gst:0.18, waiverSpend:null, yearEnd:'2026-12-31', verified:false,
-    note:'No spend-based waiver found. ₹4L and ₹7L milestones are tracked above.',
-    src:'Amex India page, third-party summaries' },
   { id:'mr', card:'Amex MRCC', emoji:'🎁', fee:4500, gst:0.18, waiverSpend:150000, yearEnd:'2026-12-31', verified:false,
     note:'₹1.5L annual spend waives the fee. The 50% waiver for ₹90k–₹1.5L was removed from 11 Oct 2026. Monthly bonuses are tracked above.',
     src:'Third-party summaries of Amex India terms' },
