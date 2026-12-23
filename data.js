@@ -2,7 +2,7 @@
 // Classic script (no build step): everything below is a global used by the inline script in index.html.
 
 // ── DATA VERSION + period helpers ──
-const DATA_ASOF = '19 Dec 2026';
+const DATA_ASOF = '23 Dec 2026';
 const _MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function _ymd(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
 function _qInfo(dt=new Date()){
@@ -290,15 +290,6 @@ const NEWS = [
     url:'https://www.pickmycard.in/blog/pickmycard-news-roundup-november-2026',
     date:'Nov 2026', tags:['Strategy'],
     impact:'🟡 Medium — MRCC and Platinum Charge points no longer pool. Decide which card holds each transfer, and move points before closing any Amex card.',
-  },
-  {
-    id:'atlas_deval27', hot:false,
-    title:'Axis Atlas: transfer ratios cut 1 Jan, fee doubles 1 Jul',
-    summary:'From 1 Jan 2027 Group A goes to 2 EDGE Miles per partner mile and Group B to 1:1. The annual fee rises from ₹5,000 to ₹10,000 from 1 Jul 2027. Transfers made by 31 Dec 2026 use the old ratio.',
-    src:'Live From A Lounge', srcCls:'src-lfal',
-    url:'https://livefromalounge.com/axis-bank-atlas-devalued-miles-transfer-ratios-slashed-and-annual-fee-doubles-to-%e2%82%b910000-from-july-2027/',
-    date:'Dec 2026', tags:['Devaluation','Airlines'],
-    impact:'🔴 High — Atlas is out of CardIQ routing. Any EDGE Miles left must move by 31 Dec to get the old ratio.',
   },
   {
     id:'amex_rerate', hot:false,

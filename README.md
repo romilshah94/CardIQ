@@ -17,7 +17,7 @@ Open the live link in Safari → Share → **Add to Home Screen**. Runs full-scr
 ## Updating data
 Card terms live in `data.js`: `MS_DEFS`, `ANN_DEFS` (annual fees and waivers), `CATS`, `CARDS`, `TX_CUR` / `TX_PROG`, `NEWS`, `PROGRAMS`. The transfer edges (`TX_EDGES`) are built in code in `index.html`. Bump `DATA_ASOF` in `data.js` and `VERSION` in `sw.js` when you change them.
 
-Data last verified: 19 Dec 2026. Axis Atlas was removed from every category, route, milestone and fee tracker on 19 Dec 2026 (card closing Jan 2027); Miles & More, Ethiopian, IndiGo, Orchid and Postcard dropped off the map because Atlas was their only route. Ratios change without notice — confirm on the bank portal before transferring.
+Data last verified: 19 Dec 2026. Axis Atlas was closed on 23 Dec 2026 and is not in any category, route, milestone, fee tracker or news item; Miles & More, Ethiopian, IndiGo, Orchid and Postcard dropped off the map because Atlas was their only route. Ratios change without notice — confirm on the bank portal before transferring.
 
 ## Gmail sync and backup (Goals tab)
 Gmail sync is read-only (`gmail.readonly`), runs entirely in the browser, and needs your own Google OAuth client ID (entered once, stored on device). The first scan reads back about a year; later scans fetch only new alerts. DCB, Amex Plat Travel and MRCC spend feed their milestones and fee-waiver trackers; unmapped cards can be assigned from the transaction sheet. Applying overwrites a milestone's spend with the Gmail total for its card year.
