@@ -225,6 +225,10 @@ const CARDS = [
     tags:[['2 bonuses / month','tg'],['Reward Multiplier closed','tr']],
     earn:[{c:'Base',r:'1 MR',u:'/₹50'},{c:'ShopWise (2X, unverified)',r:'4 MR',u:'/₹100'},{c:'4 txns ≥ ₹1,500',r:'+1,000 MR',u:'/month'},{c:'₹20K monthly spend',r:'+1,000 MR',u:'/month (stacks)'}],
     info:`Reward Multiplier shut 30 Sep 2026.<br><br>Both monthly bonuses stack — 2,000 MR (≈₹1,400) for ₹20K of non-voucher spend in ≥4 txns. Put voucher spend on Plat Charge ShopWise instead.`},
+  { id:'as', name:'Axis Select', iss:'Axis Bank · Visa', network:'visa', img:'', grad:'linear-gradient(135deg,#5B1236,#97144D)',
+    tags:[['Lifetime free (Burgundy)','tg'],['Perks card, not for spend','tr']],
+    earn:[{c:'Retail, first ₹20K/month',r:'20 RP',u:'/₹200 ≈ 2%'},{c:'Other spend',r:'10 RP',u:'/₹200 ≈ 1%'},{c:'Transfer',r:'10:1',u:'to partners'}],
+    info:`Upgraded from Axis Rewards (ex-Citi Rewards) in Dec 2026; lifetime free on the Burgundy account.<br><br>EDGE Reward Points are worth about ₹0.20, so even the 2X retail rate (~2%) trails HSBC Premier (6.3%). Keep it for its perks, such as Swiggy discounts and lounge visits, not for routing spend. No points on fuel, insurance, utilities, wallets, rent or government payments.`},
 ];
 
 // ── RETURNS ──
